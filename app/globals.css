@@ -250,8 +250,9 @@ h4 { font-weight: 500; font-size: 0.85rem; }
 }
 
 /* Header shrinks once you scroll */
-.header { transition: padding .35s var(--ease), box-shadow .35s, background .35s; }
-html.scrolled .header { padding-top: .65rem; padding-bottom: .65rem; box-shadow: 0 8px 30px rgba(4, 33, 29, .08); background: rgba(243, 238, 227, .95); }
+/* Header keeps one fixed height; scrolling only adds a soft shadow */
+.header { transition: box-shadow .35s, background .35s; }
+html.scrolled .header { box-shadow: 0 8px 30px rgba(4, 33, 29, .08); background: rgba(243, 238, 227, .95); }
 .nav-left a { position: relative; }
 .nav-left a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
 .nav-left a:hover::after { transform: scaleX(1); transform-origin: left; }
@@ -403,8 +404,6 @@ html.scrolled .header { padding-top: .65rem; padding-bottom: .65rem; box-shadow:
 .motion-ready .marble:not(.live)::after { animation-play-state: paused; }
 /* Keep each section's paint work self-contained */
 .section, .hero, .footer { contain: paint; }
-/* Let the browser skip rendering far-below-the-fold sections until they approach */
-.how, .reviews { content-visibility: auto; contain-intrinsic-size: auto 700px; }
 /* Pause decorative loops for offscreen elements */
 .step:not(.in) .step-n { animation-play-state: paused; }
 
