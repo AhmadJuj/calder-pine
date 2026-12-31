@@ -247,7 +247,7 @@ export default async function Home() {
         </div>
         <div className="footer-base">
           <Logo />
-          <span>© 2026 Calder &amp; Pine · Photos via Unsplash</span>
+          <span>© 2026 Calder &amp; Pine</span>
         </div>
       </footer>
     </>
