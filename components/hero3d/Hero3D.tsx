@@ -36,18 +36,44 @@ export default function Hero3D() {
   const [ready, setReady] = useState(false);
   const [noGL, setNoGL] = useState(false);
 
-  // Load the 3D scene after the page has fully loaded and the browser is idle,
-  // so text, images and first interactions are never held up by it
+  // Desktop: load the 3D scene once the page has loaded and the browser is idle.
+  // Phones: keep the still render until the visitor first touches or scrolls,
+  // then start it in the first quiet moment after scrolling settles, so the
+  // one-time 3D start-up never competes with page load or with a scroll.
   useEffect(() => {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
     if (!hasFastWebGL() || nav.connection?.saveData || (nav.deviceMemory ?? 8) < 2) return setNoGL(true);
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    const start = () => (w.requestIdleCallback ? w.requestIdleCallback(() => setMount(true), { timeout: 2500 }) : setTimeout(() => setMount(true), 300));
-    if (document.readyState === "complete") start();
-    else {
-      window.addEventListener("load", start, { once: true });
-      return () => window.removeEventListener("load", start);
-    }
+    const root = document.documentElement;
+    let settle = 0;
+    let done = false;
+    const mountWhenIdle = () => (w.requestIdleCallback ? w.requestIdleCallback(() => setMount(true), { timeout: 2500 }) : setTimeout(() => setMount(true), 300));
+    // Wait until the page has stopped moving (Motion sets html.is-scrolling), then idle
+    const mountWhenStill = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => (root.classList.contains("is-scrolling") ? mountWhenStill() : mountWhenIdle()), 600);
+    };
+
+    const phone = window.matchMedia("(pointer: coarse)").matches;
+    const events = ["pointerdown", "touchstart", "scroll", "keydown"] as const;
+    const onFirst = () => {
+      if (done) return;
+      done = true;
+      events.forEach((e) => window.removeEventListener(e, onFirst));
+      mountWhenStill();
+    };
+    const onLoad = () => {
+      if (!phone) return mountWhenIdle();
+      events.forEach((e) => window.addEventListener(e, onFirst, { passive: true, once: true }));
+    };
+
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    return () => {
+      window.removeEventListener("load", onLoad);
+      events.forEach((e) => window.removeEventListener(e, onFirst));
+      clearTimeout(settle);
+    };
   }, []);
 
   // Pause rendering whenever the banner scrolls out of view
