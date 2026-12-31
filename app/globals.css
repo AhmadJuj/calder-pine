@@ -349,14 +349,6 @@ html.scrolled .header { box-shadow: 0 8px 30px rgba(4, 33, 29, .08); background:
   .scroll-cue { display: none; }
 }
 
-/* Respect people who turn motion off */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .motion-ready [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
-  .motion-ready .step::before { transform: none !important; }
-  .parallax { translate: none !important; }
-}
-
 /* Revealed cards/reviews: keep the stagger for the reveal, but hover reacts instantly */
 .motion-ready .card[data-reveal], .motion-ready .review[data-reveal] { transition: opacity .9s var(--ease), transform .6s var(--ease), box-shadow .5s var(--ease); transition-delay: var(--d, 0ms); }
 .motion-ready [data-reveal].in:hover { transition-delay: 0ms; }
@@ -410,3 +402,122 @@ html.scrolled .header { box-shadow: 0 8px 30px rgba(4, 33, 29, .08); background:
 /* Pre-rendered marble (the SVG filters are costly to rasterize per section) */
 .marble::before { background-image: url("/marble-1920.webp"); }
 @media (max-width: 960px) { .marble::before { background-image: url("/marble-960.webp"); } }
+
+/* =========================================================
+   NAVBAR MOTION
+   ========================================================= */
+.header { animation: header-in .9s var(--ease) both; }
+@keyframes header-in { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Flowing gold line under the bar */
+.header-line { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, var(--gold) 20%, var(--gold-light) 50%, var(--gold) 80%, transparent 100%);
+  background-size: 50% 100%; background-repeat: no-repeat; animation: line-flow 6s ease-in-out infinite; opacity: .85; }
+@keyframes line-flow { 0% { background-position: -60% 0; } 100% { background-position: 160% 0; } }
+/* Logo: the pine sways, the wordmark catches the light */
+.logo svg { transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.logo span { background: linear-gradient(100deg, var(--emerald) 40%, var(--gold) 50%, var(--emerald) 60%); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: word-shine 7s ease-in-out 1.2s infinite; }
+@keyframes word-shine { 0%, 20% { background-position: 100% 0; } 60%, 100% { background-position: 0% 0; } }
+.nav-right a { transition: transform .25s var(--ease), color .25s; }
+.nav-right a:hover { transform: translateY(-2px); color: var(--teal); }
+
+/* Hamburger + drawer (phones) */
+.burger { display: none; position: relative; z-index: 60; width: 26px; height: 20px; background: none; border: 0; cursor: pointer; color: var(--emerald); }
+.burger span { position: absolute; left: 0; width: 100%; height: 1.6px; border-radius: 2px; background: currentColor; transition: transform .45s var(--ease), opacity .3s, width .35s var(--ease), top .45s var(--ease); }
+.burger span:nth-child(1) { top: 2px; }
+.burger span:nth-child(2) { top: 9px; width: 70%; }
+.burger span:nth-child(3) { top: 16px; }
+.burger:hover span:nth-child(2) { width: 100%; }
+.burger.is-open span:nth-child(1) { top: 9px; transform: rotate(45deg); }
+.burger.is-open span:nth-child(2) { opacity: 0; width: 0; }
+.burger.is-open span:nth-child(3) { top: 9px; transform: rotate(-45deg); }
+
+.drawer { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; justify-content: center; padding: 6rem 2rem 3rem;
+  clip-path: circle(0% at 32px 32px); visibility: hidden; transition: clip-path .75s var(--ease), visibility 0s linear .75s; }
+.drawer.is-open { clip-path: circle(150% at 32px 32px); visibility: visible; transition: clip-path .75s var(--ease), visibility 0s; }
+.drawer nav { display: grid; gap: 1.2rem; }
+.drawer nav a { font-family: var(--display); font-size: 2rem; font-weight: 300; letter-spacing: .14em; text-transform: uppercase; color: var(--cream);
+  opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .6s var(--ease), color .25s; }
+.drawer.is-open nav a { opacity: 1; transform: none; transition-delay: calc(var(--i) * 80ms + 250ms); }
+.drawer nav a:hover { color: var(--gold-light); }
+.drawer-note { margin-top: 3rem; font-family: var(--display); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-light); opacity: 0; transition: opacity .6s .6s; }
+.drawer.is-open .drawer-note { opacity: 1; }
+html.menu-open { overflow: hidden; }
+html.menu-open .header { background: transparent; box-shadow: none; }
+html.menu-open .header .logo span { color: var(--cream); background: none; -webkit-background-clip: initial; background-clip: initial; animation: none; }
+html.menu-open .header .logo, html.menu-open .header .nav-right, html.menu-open .burger { color: var(--cream); }
+html.menu-open .header-line { opacity: 0; }
+
+/* =========================================================
+   BANNER: gold sparks + entrance that plays when the art scrolls into view
+   ========================================================= */
+.sparks { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.hero-copy, .hero-art-wrap { position: relative; z-index: 1; }
+.sparks i { position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: var(--gold-light);
+  box-shadow: 0 0 8px 2px rgba(236, 208, 138, .55); opacity: 0; animation: spark 9s linear infinite; }
+.sparks i:nth-child(1)  { left: 6%;  animation-delay: 0s;   animation-duration: 10s; }
+.sparks i:nth-child(2)  { left: 14%; animation-delay: 3.2s; animation-duration: 8s;  transform: scale(.7); }
+.sparks i:nth-child(3)  { left: 23%; animation-delay: 6s;   animation-duration: 11s; }
+.sparks i:nth-child(4)  { left: 31%; animation-delay: 1.5s; animation-duration: 9s;  transform: scale(.6); }
+.sparks i:nth-child(5)  { left: 42%; animation-delay: 4.4s; animation-duration: 12s; }
+.sparks i:nth-child(6)  { left: 51%; animation-delay: 7.1s; animation-duration: 8.5s; transform: scale(.8); }
+.sparks i:nth-child(7)  { left: 60%; animation-delay: 2.3s; animation-duration: 10.5s; }
+.sparks i:nth-child(8)  { left: 68%; animation-delay: 5.6s; animation-duration: 9.5s; transform: scale(.6); }
+.sparks i:nth-child(9)  { left: 76%; animation-delay: .8s;  animation-duration: 11.5s; }
+.sparks i:nth-child(10) { left: 84%; animation-delay: 3.9s; animation-duration: 8s;  transform: scale(.7); }
+.sparks i:nth-child(11) { left: 91%; animation-delay: 6.7s; animation-duration: 10s; }
+.sparks i:nth-child(12) { left: 97%; animation-delay: 2.9s; animation-duration: 12s; transform: scale(.5); }
+@keyframes spark {
+  0%   { opacity: 0; translate: 0 0; }
+  10%  { opacity: .9; }
+  50%  { translate: 18px -45vh; }
+  85%  { opacity: .6; }
+  100% { opacity: 0; translate: -12px -95vh; }
+}
+.motion-ready .hero:not(.live) .sparks i { animation-play-state: paused; }
+
+/* Banner art waits until it is on screen (matters on phones, where it sits below the text) */
+.motion-ready .hero-art-wrap { animation: none; opacity: 0; }
+.motion-ready .hero-art-wrap.in { animation: art-in 1.6s var(--ease) .15s both; }
+
+/* =========================================================
+   PHONES: everything stays animated, with stronger motion to read on a small screen
+   ========================================================= */
+@media (max-width: 800px) {
+  .header { grid-template-columns: auto 1fr auto; gap: 1rem; }
+  .header .logo { justify-self: center; font-size: .92rem; letter-spacing: .26em; }
+  .burger { display: block; }
+  .nav-right { gap: 1rem; }
+  .nav-right a[aria-label="Account"] { display: none; }
+
+  .marble::before { inset: -20%; animation: marble-drift-m 22s ease-in-out infinite alternate; }
+  .marble::after { animation-duration: 7s; }
+  .hero { padding-top: 3.5rem; padding-bottom: 4.5rem; gap: 2.5rem; }
+  .hero-art img { height: 440px; }
+  .hero-art { animation-duration: 6s; }
+}
+@keyframes marble-drift-m {
+  0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  50%  { transform: translate3d(-7%, 5%, 0) scale(1.12) rotate(1.5deg); }
+  100% { transform: translate3d(6%, -5%, 0) scale(1.18) rotate(-1.5deg); }
+}
+@media (min-width: 801px) { .burger, .drawer { display: none; } }
+
+/* =========================================================
+   REDUCED MOTION: keep the calm, ambient motion (marble, sheen, gold line,
+   sparks, gentle float) and drop the large movements (parallax, slide-ins)
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .parallax { translate: none !important; }
+  .story-art .parallax.slow { animation: none !important; }
+  .intro, .hero h1 .line .intro, .header { animation-name: fade !important; }
+  .motion-ready [data-reveal] { transform: none !important; }
+  .motion-ready .g-item[data-reveal] img { transform: none !important; }
+  .scroll-cue span { animation: none; }
+  .marquee { animation-duration: 90s; }
+  .drawer, .drawer nav a { transition-duration: .2s !important; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+/* The drawer mounts after the marble observer starts: keep its marble moving while open */
+.motion-ready .drawer.is-open.marble::before, .motion-ready .drawer.is-open.marble::after { animation-play-state: running; }

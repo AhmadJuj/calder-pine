@@ -3,6 +3,7 @@ import BeltArt from "@/components/BeltArt";
 import FitComparison from "@/components/FitComparison";
 import Motion from "@/components/Motion";
 import Gallery from "@/components/Gallery";
+import MobileMenu from "@/components/MobileMenu";
 import { BLUR_LIGHT, canOptimize } from "@/lib/images";
 import { AddToCart, CartCount } from "@/components/cart";
 import { getProducts, formatPrice } from "@/lib/products";
@@ -45,6 +46,7 @@ export default async function Home() {
       <div className="announce">Free shipping over $75 · 60-night fit guarantee</div>
 
       <header className="header">
+        <MobileMenu />
         <nav className="nav-left">
           <a href="#shop">Shop</a>
           <a href="#how">Buckles</a>
@@ -64,6 +66,7 @@ export default async function Home() {
             <CartCount />
           </a>
         </div>
+        <span className="header-line" aria-hidden="true" />
       </header>
 
       {/* HERO */}
@@ -81,12 +84,13 @@ export default async function Home() {
             <a href="#fit" className="btn btn-outline">See the fit</a>
           </div>
         </div>
-        <div className="hero-art-wrap intro-art">
+        <div className="hero-art-wrap intro-art" data-art>
           <div className="hero-art parallax">
             <Image src="/emerald-tide.webp" alt="Emerald waves and a lone pine — the Calder & Pine artwork" width={685} height={1600} priority sizes="(max-width: 800px) 80vw, 360px" />
           </div>
         </div>
         <a href="#shop" className="scroll-cue" aria-label="Scroll to shop"><span /></a>
+        <div className="sparks" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
       </section>
 
       <section className="trust" aria-label="Why Calder & Pine">

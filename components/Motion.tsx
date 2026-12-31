@@ -25,7 +25,7 @@ export default function Motion() {
       },
       { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
     );
-    document.querySelectorAll("[data-reveal]").forEach((el) => reveal.observe(el));
+    document.querySelectorAll("[data-reveal], [data-art]").forEach((el) => reveal.observe(el));
 
     // Pause offscreen marble so the GPU isn't animating what nobody sees
     const live = new IntersectionObserver(
