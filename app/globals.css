@@ -98,7 +98,7 @@ h4 { font-weight: 500; font-size: 0.85rem; }
   border: 1px solid rgba(236, 208, 138, 0.55);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 0 10px rgba(236, 208, 138, 0.08);
 }
-.hero-art img { width: 100%; height: 560px; object-fit: cover; object-position: center 62%; }
+.hero-art img { width: 100%; height: 560px; object-fit: cover; object-position: center 50%; }
 
 .trust {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem 3rem;
@@ -521,3 +521,16 @@ html.menu-open .header-line { opacity: 0; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 /* The drawer mounts after the marble observer starts: keep its marble moving while open */
 .motion-ready .drawer.is-open.marble::before, .motion-ready .drawer.is-open.marble::after { animation-play-state: running; }
+
+/* =========================================================
+   THEME COLOUR TREATMENT FOR PHOTOS
+   ========================================================= */
+/* Banner: the photo's light backdrop takes on the cream → emerald of the marble */
+.hero-art.tint { position: relative; }
+.hero-art.tint::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, #efe6cf 0%, #9fc9bb 50%, #145a4e 100%); mix-blend-mode: multiply; }
+/* Story: emerald colour grade with a warm gold light from the top left */
+.story-art.grade { position: relative; }
+.story-art.grade::before, .story-art.grade::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.story-art.grade::before { background: #0c4a40; mix-blend-mode: color; opacity: .5; }
+.story-art.grade::after { background: linear-gradient(165deg, rgba(236, 208, 138, .35), transparent 45%, rgba(4, 33, 29, .5)); mix-blend-mode: soft-light; }
