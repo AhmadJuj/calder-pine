@@ -4,7 +4,11 @@ import FitComparison from "@/components/FitComparison";
 import Motion from "@/components/Motion";
 import Gallery from "@/components/Gallery";
 import MobileMenu from "@/components/MobileMenu";
-import { BLUR_LIGHT, canOptimize } from "@/lib/images";
+import { BLUR, BLUR_LIGHT, canOptimize, unsplash } from "@/lib/images";
+
+// Free-to-use photos from Unsplash (unsplash.com/license)
+const HERO_PHOTO = unsplash("1667284152823-0b07a791fb79", 900, 1400); // dark leather belt coiled on wood
+const STORY_PHOTO = unsplash("1607969889406-f60ce0c51311", 900, 1200); // craftsman working leather at his bench
 import { AddToCart, CartCount } from "@/components/cart";
 import { getProducts, formatPrice } from "@/lib/products";
 
@@ -86,7 +90,7 @@ export default async function Home() {
         </div>
         <div className="hero-art-wrap intro-art" data-art>
           <div className="hero-art parallax">
-            <Image src="/emerald-tide.webp" alt="Emerald waves and a lone pine — the Calder & Pine artwork" width={685} height={1600} priority sizes="(max-width: 800px) 80vw, 360px" />
+            <Image src={HERO_PHOTO} alt="Dark leather track belt coiled on a wooden table" width={900} height={1400} priority quality={75} placeholder="blur" blurDataURL={BLUR} sizes="(max-width: 800px) 80vw, 360px" />
           </div>
         </div>
         <a href="#shop" className="scroll-cue" aria-label="Scroll to shop"><span /></a>
@@ -189,7 +193,7 @@ export default async function Home() {
       <section id="story" className="section marble story">
         <div className="story-art" data-reveal>
           <div className="parallax slow">
-            <Image src="/emerald-tide.webp" alt="" width={685} height={1600} sizes="(max-width: 800px) 90vw, 420px" />
+            <Image src={STORY_PHOTO} alt="A leather craftsman working by hand at his workshop bench" width={900} height={1200} quality={72} placeholder="blur" blurDataURL={BLUR} sizes="(max-width: 800px) 90vw, 420px" />
           </div>
         </div>
         <div className="story-copy">
