@@ -14,15 +14,14 @@ export function canOptimize(src: string) {
 export const unsplash = (id: string, w: number, h: number) =>
   `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&q=80&auto=format`;
 
-/** Tiny emerald placeholder shown while a photo loads (no layout shift, no alt-text flash). */
-export const BLUR =
-  "data:image/svg+xml;base64," +
-  Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="10"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d5c52"/><stop offset="1" stop-color="#0a2c27"/></linearGradient></defs><rect width="8" height="10" fill="url(#g)"/></svg>`
-  ).toString("base64");
+// Plain URI-encoded SVG (no Node Buffer), so this module also works in client components
+const svgUri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
-export const BLUR_LIGHT =
-  "data:image/svg+xml;base64," +
-  Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#e4dccb"/></svg>`
-  ).toString("base64");
+/** Tiny emerald placeholder shown while a photo loads (no layout shift, no alt-text flash). */
+export const BLUR = svgUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="10"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d5c52"/><stop offset="1" stop-color="#0a2c27"/></linearGradient></defs><rect width="8" height="10" fill="url(#g)"/></svg>`
+);
+
+export const BLUR_LIGHT = svgUri(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#e4dccb"/></svg>`
+);

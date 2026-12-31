@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { CartProvider } from "@/components/cart";
+import CartDrawer from "@/components/CartDrawer";
+import SmoothScroll from "@/components/SmoothScroll";
 
 // Self-hosted variable fonts (Latin subset, SIL Open Font License): no request to Google, no render-blocking CSS
 const outfit = localFont({ src: "./fonts/Outfit.woff2", weight: "300 600", display: "swap", variable: "--font-display", fallback: ["Helvetica Neue", "Arial", "sans-serif"] });
@@ -23,7 +25,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" as="image" href="/marble-960.webp" media="(max-width: 960px)" />
       </head>
       <body>
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          <SmoothScroll />
+          {children}
+          <CartDrawer />
+        </CartProvider>
       </body>
     </html>
   );

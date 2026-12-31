@@ -3,6 +3,25 @@ const nextConfig = {
   poweredByHeader: false,
   // Lets a local production test build live beside a running dev server (Vercel uses the default .next)
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  experimental: {
+    // Import only the drei/three pieces actually used, for a smaller 3D chunk
+    optimizePackageImports: ["@react-three/drei", "three"],
+  },
+  async headers() {
+    return [
+      // Static art never changes under the same name: let browsers keep it for a year
+      { source: "/marble-:size.webp", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Basic security headers for every page
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
+  },
   images: {
     // Serve AVIF where supported, WebP otherwise; resized per device
     formats: ["image/avif", "image/webp"],

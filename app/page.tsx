@@ -3,13 +3,13 @@ import BeltArt from "@/components/BeltArt";
 import FitComparison from "@/components/FitComparison";
 import Motion from "@/components/Motion";
 import Gallery from "@/components/Gallery";
+import Hero3D from "@/components/hero3d/Hero3D";
 import MobileMenu from "@/components/MobileMenu";
 import { BLUR, BLUR_LIGHT, canOptimize, unsplash } from "@/lib/images";
 
 // Free-to-use photos from Unsplash (unsplash.com/license)
-const HERO_PHOTO = unsplash("1752386223406-b3d94092d790", 900, 1400); // olive leather belt, antique brass buckle
 const STORY_PHOTO = unsplash("1607969889406-f60ce0c51311", 900, 1200); // craftsman working leather at his bench
-import { AddToCart, CartCount } from "@/components/cart";
+import { AddToCart, CartButton } from "@/components/cart";
 import { getProducts, formatPrice } from "@/lib/products";
 
 export const revalidate = 60;
@@ -65,10 +65,7 @@ export default async function Home() {
           <a href="#" aria-label="Account">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
           </a>
-          <a href="#" aria-label="Cart" className="cart-link">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 7h14l-1.2 12.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
-            <CartCount />
-          </a>
+          <CartButton />
         </div>
         <span className="header-line" aria-hidden="true" />
       </header>
@@ -88,10 +85,8 @@ export default async function Home() {
             <a href="#fit" className="btn btn-outline">See the fit</a>
           </div>
         </div>
-        <div className="hero-art-wrap intro-art" data-art>
-          <div className="hero-art parallax tint">
-            <Image src={HERO_PHOTO} alt="Olive green leather belt with an antique brass buckle" width={900} height={1400} priority quality={75} placeholder="blur" blurDataURL={BLUR} sizes="(max-width: 800px) 80vw, 360px" />
-          </div>
+        <div className="hero-3d-wrap" data-art>
+          <Hero3D />
         </div>
         <a href="#shop" className="scroll-cue" aria-label="Scroll to shop"><span /></a>
         <div className="sparks" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
@@ -141,7 +136,7 @@ export default async function Home() {
                 {p.subtitle && <p className="muted">{p.subtitle}</p>}
                 <div className="card-foot">
                   <span className="price">{formatPrice(p.price)}</span>
-                  <AddToCart name={p.name} />
+                  <AddToCart product={{ id: p.id, name: p.name, price: p.price, image: p.image_url }} />
                 </div>
               </div>
             </article>

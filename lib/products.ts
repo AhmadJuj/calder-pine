@@ -41,4 +41,4 @@ export async function getProducts(): Promise<{ products: Product[]; source: "sup
   }
 }
 
-export const formatPrice = (n: number) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
+export { formatPrice } from "@/lib/format";
