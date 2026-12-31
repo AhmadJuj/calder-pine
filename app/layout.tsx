@@ -21,8 +21,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${outfit.variable} ${assistant.variable}`}>
       <head>
         {/* Start fetching the hero marble as early as possible */}
-        <link rel="preload" as="image" href="/marble-1920.webp" media="(min-width: 961px)" />
-        <link rel="preload" as="image" href="/marble-960.webp" media="(max-width: 960px)" />
+        <link rel="preload" as="image" href="/marble-1920.webp" media="(min-width: 961px)" fetchPriority="high" />
+        <link rel="preload" as="image" href="/marble-960.webp" media="(max-width: 960px)" fetchPriority="high" />
       </head>
       <body>
         <CartProvider>

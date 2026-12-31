@@ -38,7 +38,7 @@ h4 { font-weight: 500; font-size: 0.85rem; }
 .marble {
   position: relative;
   color: var(--cream);
-  background: var(--emerald-deep) url("/marble-1920.webp") center / cover no-repeat;
+  background: var(--emerald-deep); /* the marble photo lives on ::before, sized per screen */
   isolation: isolate;
 }
 .marble::after {
@@ -652,10 +652,6 @@ button.cart-link { position: relative; }
 /* Placeholder while three.js loads (and the fallback without WebGL) */
 .hero3d-poster { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity .8s var(--ease); }
 .hero3d.is-ready .hero3d-poster { opacity: 0; pointer-events: none; }
-.hero3d-poster .ring { position: absolute; width: 62%; aspect-ratio: 1.35 / 1; border-radius: 50%; border: 18px solid #0e3a32; box-shadow: inset 0 0 0 1px rgba(236, 208, 138, .25), 0 20px 50px rgba(0, 0, 0, .35); transform: rotateX(62deg); }
-.hero3d-poster .r2 { width: 46%; border-width: 16px; opacity: .85; }
-.hero3d-poster .core { position: relative; width: 17%; aspect-ratio: .8; margin: 0 0 0 42%; translate: 0 18%; border-radius: 16px; border: 9px solid var(--gold); box-shadow: 0 0 30px rgba(236, 208, 138, .45); animation: core-pulse 2.4s ease-in-out infinite; }
-@keyframes core-pulse { 50% { box-shadow: 0 0 50px rgba(236, 208, 138, .75); } }
 @media (max-width: 800px) { .hero-3d-wrap { width: min(420px, 100%); } }
 
 /* =========================================================
@@ -665,3 +661,90 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+/* =========================================================
+   PERFORMANCE: animate only transform/opacity
+   These run on the graphics chip, so the page never has to
+   repaint big areas every frame (the main cause of jank).
+   ========================================================= */
+/* Marble sheen: a wide layer slides instead of repainting its background */
+.marble::after {
+  inset: 0 -100%;
+  background:
+    linear-gradient(115deg, transparent 44%, rgba(236, 208, 138, 0.09) 50%, transparent 56%),
+    linear-gradient(180deg, rgba(2, 18, 15, 0.15), rgba(2, 18, 15, 0.45));
+  background-size: 100% 100%;
+  animation: sheen-x 11s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes sheen-x { 0%, 15% { transform: translate3d(28%, 0, 0); } 65%, 100% { transform: translate3d(-28%, 0, 0); } }
+@media (max-width: 800px) { .marble::after { animation-duration: 7s; } }
+
+/* Button shine: move with transform rather than `left` */
+.btn-shine::after { left: -60%; animation: btn-sweep-t 4.5s ease-in-out 2s infinite; will-change: transform; }
+@keyframes btn-sweep-t { 0%, 70% { transform: skewX(-20deg) translateX(0); } 100% { transform: skewX(-20deg) translateX(480%); } }
+
+/* Header: an 88%-opaque bar gains little from blur, but blur is costly while scrolling */
+.header { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(243, 238, 227, 0.96); }
+/* Gold line: a gradient strip slides across */
+.header-line { background: none; overflow: hidden; animation: none; }
+.header-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 50%;
+  background: linear-gradient(90deg, transparent 0%, var(--gold) 20%, var(--gold-light) 50%, var(--gold) 80%, transparent 100%);
+  animation: line-slide 6s ease-in-out infinite; will-change: transform; }
+@keyframes line-slide { from { transform: translateX(-110%); } to { transform: translateX(210%); } }
+/* Wordmark shine is a text repaint: play it twice, then rest */
+.logo span { animation-iteration-count: 2; }
+
+/* 3D placeholder: stop its glow once the model is showing */
+.hero3d.is-ready .hero3d-poster { visibility: hidden; transition: opacity .8s var(--ease), visibility 0s .8s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .header-line::before, .btn-shine::after { animation: none; }
+}
+
+/* 3D poster: a still render of the model (placeholder, and the fallback without fast graphics) */
+.hero3d-poster img { width: 80%; height: auto; animation: poster-float 7s ease-in-out infinite; will-change: transform; }
+@keyframes poster-float { 50% { transform: translateY(-10px) rotate(-1deg); } }
+.hero3d.is-ready .hero3d-poster img { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hero3d-poster img { animation: none; } }
+
+/* Fit marker: a ring that grows and fades (GPU) instead of an animated box-shadow (repaint) */
+.hole.on { animation: none; }
+.hole.on::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid rgba(236, 208, 138, .55);
+  animation: ring-out 1.6s ease-out infinite; will-change: transform, opacity; pointer-events: none; }
+@keyframes ring-out { from { transform: scale(1); opacity: 1; } to { transform: scale(2); opacity: 0; } }
+/* Step numbers: the gold shimmer is a text repaint, so it plays once as each step appears */
+.step-n { animation: none; }
+.motion-ready .step.in .step-n { animation: gold-flow 2.4s linear .3s 1 both; }
+
+/* Anything animating in a section that is scrolled out of view is paused */
+.motion-ready :is(.section, .trust, .footer, .hero):not(.live) *,
+.motion-ready :is(.section, .trust, .footer, .hero):not(.live) *::before,
+.motion-ready :is(.section, .trust, .footer, .hero):not(.live) *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .hole.on::after { animation: none; opacity: 0; } }
+
+/* =========================================================
+   PERFORMANCE: lighter compositing
+   ========================================================= */
+/* Live background blur is re-computed every frame over moving marble: use solid tints instead */
+.fit { backdrop-filter: none; background: rgba(3, 24, 21, 0.74); }
+.cart-scrim { backdrop-filter: none; background: rgba(3, 22, 19, .55); }
+
+/* Marble: the static shading rides on the image layer; the sheen is a narrow stripe
+   (half a section wide) instead of a layer three sections wide */
+.marble::before {
+  background-image: linear-gradient(180deg, rgba(2, 18, 15, 0.15), rgba(2, 18, 15, 0.45)), url("/marble-1920.webp");
+}
+@media (max-width: 960px) {
+  .marble::before { background-image: linear-gradient(180deg, rgba(2, 18, 15, 0.15), rgba(2, 18, 15, 0.45)), url("/marble-960.webp"); }
+}
+.marble::after {
+  inset: 0 auto 0 0; width: 50%;
+  background: linear-gradient(105deg, transparent 20%, rgba(236, 208, 138, 0.1) 50%, transparent 80%);
+  animation-name: sheen-stripe;
+}
+@keyframes sheen-stripe { 0%, 15% { transform: translate3d(220%, 0, 0); } 65%, 100% { transform: translate3d(-110%, 0, 0); } }
+
+/* While the page is actively scrolling, the ambient marble motion holds still,
+   leaving the graphics chip free to keep scrolling at full frame rate */
+html.is-scrolling .marble::before, html.is-scrolling .marble::after { animation-play-state: paused; }

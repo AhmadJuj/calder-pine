@@ -27,12 +27,13 @@ export default function Motion() {
     );
     document.querySelectorAll("[data-reveal], [data-art]").forEach((el) => reveal.observe(el));
 
-    // Pause offscreen marble so the GPU isn't animating what nobody sees
+    // Mark sections on screen as .live; CSS pauses every animation in the others,
+    // so nothing is animated (or repainted) that nobody can see
     const live = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)),
       { rootMargin: "100px 0px" }
     );
-    document.querySelectorAll(".marble").forEach((el) => live.observe(el));
+    document.querySelectorAll(".marble, .section, .trust, .footer, .hero").forEach((el) => live.observe(el));
 
     const hero = document.querySelector<HTMLElement>(".hero");
     const art = document.querySelector<HTMLElement>(".hero .parallax");
@@ -44,7 +45,13 @@ export default function Motion() {
 
     let raf = 0;
     let scrolled = false;
+    // html.is-scrolling while the page moves; cleared 180 ms after it stops
+    let settle = 0;
+    let moving = false;
     const onScroll = () => {
+      if (!moving) { moving = true; root.classList.add("is-scrolling"); }
+      clearTimeout(settle);
+      settle = window.setTimeout(() => { moving = false; root.classList.remove("is-scrolling"); }, 180);
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
@@ -66,6 +73,7 @@ export default function Motion() {
       heroIO?.disconnect();
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
+      clearTimeout(settle);
     };
   }, []);
 
