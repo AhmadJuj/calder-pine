@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import SocialLinks from "@/components/SocialLinks";
 import { useSettings } from "@/components/settings";
 
 const links = [
@@ -44,6 +45,7 @@ export default function MobileMenu() {
             </a>
           ))}
         </nav>
+        <SocialLinks tabIndex={open ? 0 : -1} />
         <p className="drawer-note">{announcement}</p>
       </div>,
       // Rendered on <body>: the header's backdrop blur would otherwise trap a fixed overlay inside the bar

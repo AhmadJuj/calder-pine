@@ -787,3 +787,17 @@ html.is-scrolling .marble::before, html.is-scrolling .marble::after { animation-
 @keyframes belt-shine { 0%, 45% { transform: translateX(-120%) skewX(-18deg); } 85%, 100% { transform: translateX(300%) skewX(-18deg); } }
 @media (max-width: 800px) { .hero-belt-turn { width: 100%; margin: 0; } }
 @media (prefers-reduced-motion: reduce) { .hero-belt-turn, .hero-belt-shine::before { animation: none; } }
+
+/* =========================================================
+   COMING SOON + SOCIAL LINKS
+   ========================================================= */
+.announce-link { display: block; }
+.announce-link:hover { text-decoration: underline; text-underline-offset: .3em; }
+.preorder { background: var(--emerald-deep); color: var(--cream); text-align: center; padding-top: 4rem; padding-bottom: 4rem; }
+.preorder h2 { color: var(--gold-light); font-size: clamp(2.2rem, 6vw, 4rem); margin-bottom: .8rem; }
+.preorder p { font-size: 1.12rem; margin: 0 auto 1.8rem; max-width: 34rem; }
+.socials { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.6rem; }
+.socials a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--gold-light); font-size: .95rem; }
+.socials a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.drawer .socials { justify-content: flex-start; margin-top: 2.4rem; }
+.drawer .drawer-note { margin-top: 1.4rem; }

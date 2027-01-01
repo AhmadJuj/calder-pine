@@ -5,14 +5,22 @@ import Motion from "@/components/Motion";
 import Gallery from "@/components/Gallery";
 import HeroBelt from "@/components/HeroBelt";
 import MobileMenu from "@/components/MobileMenu";
+import SocialLinks from "@/components/SocialLinks";
 import { BLUR, BLUR_LIGHT, canOptimize } from "@/lib/images";
 
 const STORY_PHOTO = "/founder.webp"; // the founder on graduation day
 import { AddToCart, CartButton } from "@/components/cart";
 import { getProducts, formatPrice } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
+import { INSTAGRAM_URL } from "@/lib/social";
 
 export const revalidate = 60;
+
+// Switches for the pre-launch page
+const COMING_SOON = true; // preorder banner; also replaces the top bar text from the admin settings
+const SHOW_REVIEWS = false;
+const SHOW_RATING = false;
+const SHOW_GALLERY = false; // its stock photos show ordinary belts with holes
 
 const steps = [
   { n: "01", t: "Pick a buckle", d: "Brass, gunmetal or silver. Every buckle clips onto every strap." },
@@ -27,7 +35,7 @@ const reviews = [
   { q: "The good thing about them is that you can use them as formal belts as well. Highly recommended.", a: "Arsal Amin" },
 ];
 
-const trustItems = ["★★★★★ 4.9 average rating", "Full-grain leather", "Lifetime buckle warranty", "Free exchanges", "40 sizes in one strap", "60-night fit guarantee"];
+const trustItems = [...(SHOW_RATING ? ["★★★★★ 4.9 average rating"] : []), "Full-grain leather", "Lifetime buckle warranty", "Free exchanges", "40 sizes in one strap", "60-night fit guarantee"];
 
 function Logo() {
   return (
@@ -48,7 +56,11 @@ export default async function Home() {
   return (
     <>
       <Motion />
-      <div className="announce">{settings.announcement}</div>
+      {COMING_SOON ? (
+        <a className="announce announce-link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Coming soon · Preorders on Instagram</a>
+      ) : (
+        <div className="announce">{settings.announcement}</div>
+      )}
 
       <header className="header">
         <MobileMenu />
@@ -104,6 +116,17 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {/* COMING SOON */}
+      {COMING_SOON && (
+        <section className="section preorder" aria-labelledby="preorder-title">
+          <div data-reveal>
+            <h2 id="preorder-title">Coming soon</h2>
+            <p>Preorders on Instagram. Message us at <strong>@emerald_belts</strong> to reserve yours.</p>
+            <a href={INSTAGRAM_URL} className="btn btn-gold btn-shine" target="_blank" rel="noopener noreferrer">Preorder on Instagram</a>
+          </div>
+        </section>
+      )}
 
       {/* SHOP */}
       <section id="shop" className="section shop">
@@ -182,7 +205,7 @@ export default async function Home() {
       </section>
 
       {/* GALLERY */}
-      <section className="section gallery-section">
+      {SHOW_GALLERY && <section className="section gallery-section">
         <div className="section-head" data-reveal>
           <p className="eyebrow">In the wild</p>
           <h2>Worn every day</h2>
@@ -190,7 +213,7 @@ export default async function Home() {
         </div>
         <Gallery />
         <p className="gallery-hint" aria-hidden="true">Swipe to see more →</p>
-      </section>
+      </section>}
 
       {/* STORY */}
       <section id="story" className="section marble story">
@@ -214,7 +237,7 @@ export default async function Home() {
       </section>
 
       {/* REVIEWS */}
-      <section className="section reviews">
+      {SHOW_REVIEWS && <section className="section reviews">
         <div className="section-head" data-reveal>
           <p className="eyebrow">Reviews</p>
           <h2>What wearers say</h2>
@@ -230,7 +253,7 @@ export default async function Home() {
           ))}
         </div>
         <p className="review-note muted" data-reveal>A small sample purchased by friends.</p>
-      </section>
+      </section>}
 
       {/* FOOTER */}
       <footer className="footer marble">
@@ -258,6 +281,7 @@ export default async function Home() {
         </div>
         <div className="footer-base">
           <Logo />
+          <SocialLinks />
           <span>© 2026 {settings.store_name}</span>
         </div>
       </footer>
