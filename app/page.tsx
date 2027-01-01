@@ -5,10 +5,9 @@ import Motion from "@/components/Motion";
 import Gallery from "@/components/Gallery";
 import Hero3D from "@/components/hero3d/Hero3D";
 import MobileMenu from "@/components/MobileMenu";
-import { BLUR, BLUR_LIGHT, canOptimize, unsplash } from "@/lib/images";
+import { BLUR, BLUR_LIGHT, canOptimize } from "@/lib/images";
 
-// Free-to-use photos from Unsplash (unsplash.com/license)
-const STORY_PHOTO = unsplash("1607969889406-f60ce0c51311", 900, 1200); // craftsman working leather at his bench
+const STORY_PHOTO = "/founder.webp"; // the founder on graduation day
 import { AddToCart, CartButton } from "@/components/cart";
 import { getProducts, formatPrice } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
@@ -194,16 +193,19 @@ export default async function Home() {
 
       {/* STORY */}
       <section id="story" className="section marble story">
-        <div className="story-art grade" data-reveal>
+        <div className="story-art" data-reveal>
           <div className="parallax slow">
-            <Image src={STORY_PHOTO} alt="A leather craftsman working by hand at his workshop bench" width={900} height={1200} quality={72} placeholder="blur" blurDataURL={BLUR} sizes="(max-width: 800px) 90vw, 420px" />
+            <Image src={STORY_PHOTO} alt="The founder of Emerald Belts smiling in a graduation cap and gown" width={960} height={1280} quality={72} placeholder="blur" blurDataURL={BLUR} sizes="(max-width: 800px) 90vw, 420px" />
           </div>
         </div>
         <div className="story-copy">
           <p className="eyebrow gold" data-reveal>Our story</p>
-          <h2 data-reveal style={d(1)}>Made to last, like the pine on the cliff.</h2>
-          <p data-reveal style={d(2)}>We started with a small annoyance: the belt that was always one hole too tight or one hole too loose. A track belt fixed it, and the rest followed from there. We use full-grain leather, solid buckles and stitching that holds up to daily wear.</p>
-          <p data-reveal style={d(3)}>Every strap is cut, edged and finished by a small workshop team. Every buckle comes with a lifetime warranty. We make fewer things, and make them well.</p>
+          <h2 data-reveal style={d(1)}>Your belt should fit you. Not the other way around.</h2>
+          <p data-reveal style={d(2)}>You know the feeling. One hole is too tight. The next is too loose. So you settle, and you spend the day tugging at a belt that never quite fits.</p>
+          <p data-reveal style={d(2)}>I couldn&rsquo;t settle. Since my undergraduate days at NUST, one idea has been stuck in my head: a belt with no holes, that clicks into place and fits you exactly, whatever your waist size. I loved the idea. But every time I looked for one in Pakistan, I found the same thing. A huge gap.</p>
+          <p data-reveal style={d(3)}>Today I&rsquo;m a graduate, and I&rsquo;m closing that gap. For him, the mark of a gentleman. For her, the finishing touch that pulls the whole look together. For you, quality that&rsquo;s built to last and within your reach.</p>
+          <p data-reveal style={d(3)}>I want to be known as the one who made elegant belts accessible to everyone in Pakistan who loves to dress well. So put one on. Hear it click. And find out how it feels to wear a belt that always fits.</p>
+          <p data-reveal style={d(4)}><strong>Founder, Emerald Belts</strong></p>
           <div data-reveal style={d(4)}>
             <a href="#shop" className="btn btn-outline">Find your belt</a>
           </div>
