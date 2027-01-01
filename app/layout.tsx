@@ -13,7 +13,7 @@ const assistant = localFont({ src: "./fonts/Assistant.woff2", weight: "300 700",
 
 export const metadata: Metadata = {
   title: "Emerald Belts — Track belts, cut to fit",
-  description: "Holeless track belts with interchangeable buckles. Forty sizes, one strap.",
+  description: "Belts that last, with no holes. A hidden track gives you an exact fit, and the buckles are interchangeable.",
 };
 
 export const viewport: Viewport = { themeColor: "#04211d" };

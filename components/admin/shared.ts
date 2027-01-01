@@ -17,6 +17,7 @@ export type Order = {
   customer_name: string; email: string; phone: string | null;
   address: string; city: string; postal_code: string | null; country: string; notes: string | null;
   subtotal: number; shipping: number; total: number;
+  receipt_at?: string | null;
   courier: string | null; tracking_number: string | null; admin_note: string | null;
   order_items: OrderItem[];
 };

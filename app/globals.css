@@ -490,7 +490,6 @@ html.menu-open .header-line { opacity: 0; }
   .header .logo { justify-self: center; font-size: .92rem; letter-spacing: .26em; }
   .burger { display: block; }
   .nav-right { gap: 1rem; }
-  .nav-right a[aria-label="Account"] { display: none; }
 
   .marble::before { inset: -20%; animation: marble-drift-m 22s ease-in-out infinite alternate; }
   .marble::after { animation-duration: 7s; }
@@ -801,3 +800,41 @@ html.is-scrolling .marble::before, html.is-scrolling .marble::after { animation-
 .socials a:hover { text-decoration: underline; text-underline-offset: .3em; }
 .drawer .socials { justify-content: flex-start; margin-top: 2.4rem; }
 .drawer .drawer-note { margin-top: 1.4rem; }
+
+/* =========================================================
+   CART BUTTON, PAYMENT DETAILS, RECEIPT UPLOAD
+   ========================================================= */
+.nav-left a { white-space: nowrap; }
+.nav-right .cart-link { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(12, 74, 64, .28); transition: background .25s, color .25s, border-color .25s, transform .25s var(--ease); }
+.nav-right .cart-link:hover { background: var(--emerald); border-color: var(--emerald); color: var(--cream); }
+.nav-right .cart-badge { top: -5px; right: -5px; }
+
+.checkout-done .pay-details, .receipt-box { width: 100%; max-width: 520px; margin: 0 auto; background: var(--cream); color: var(--ink); border-radius: 14px; padding: 1.3rem 1.4rem; text-align: left; }
+.checkout-done .pay-details { white-space: normal; display: grid; gap: .7rem; border: 1px solid var(--gold); }
+.pay-details hr { width: 100%; border: 0; border-top: 1px solid rgba(12, 74, 64, .15); }
+.pay-line { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.pay-line > span { display: grid; min-width: 0; }
+.pay-line em { font-style: normal; font-size: .85rem; color: var(--muted); }
+.pay-line strong { overflow-wrap: anywhere; }
+.copy-btn { flex: none; min-height: 44px; min-width: 5.4rem; padding: 0 .9rem; border: 1px solid rgba(12, 74, 64, .3); border-radius: 99px; background: none; color: var(--emerald); font: inherit; font-size: .88rem; cursor: pointer; }
+.copy-btn:hover { background: rgba(12, 74, 64, .07); }
+.receipt-box { display: grid; gap: .8rem; }
+.receipt-box h2 { font-size: 1rem; color: var(--emerald); }
+.receipt-pick { position: relative; display: grid; gap: .2rem; justify-items: center; text-align: center; padding: 1.2rem 1rem; border: 1px dashed rgba(12, 74, 64, .4); border-radius: 12px; cursor: pointer; }
+.receipt-pick:hover, .receipt-pick:focus-within { border-color: var(--emerald); background: rgba(12, 74, 64, .05); }
+.receipt-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.receipt-pick span { color: var(--emerald); font-weight: 600; overflow-wrap: anywhere; }
+.receipt-pick em { font-style: normal; font-size: .85rem; color: var(--muted); }
+.receipt-box .btn:disabled { opacity: .5; cursor: not-allowed; }
+.receipt-ok { display: block; border: 1px solid var(--gold); }
+.ask-ig { font-size: .95rem; }
+.ask-ig a { text-decoration: underline; text-underline-offset: .2em; }
+.ask-ig span { opacity: .75; }
+.checkout-summary .ask-ig { margin-top: .8rem; }
+.pay-note .link-btn { font-size: inherit; }
+.pay-details p { margin: 0; }
+.pay-details > p:first-child, .pay-details hr + p { font-weight: 700; color: var(--emerald); }
+.pay-line strong { font-size: .92rem; }
+@media (max-width: 420px) { .checkout-done .pay-details, .receipt-box { padding: 1.1rem 1rem; } .pay-line { gap: .6rem; } .pay-line strong { font-size: .84rem; } .copy-btn { min-width: 4.8rem; padding: 0 .6rem; } }
+/* The logo shimmer paints the name dark green; on the dark footer it has to be light */
+.footer-base .logo span { background-image: linear-gradient(100deg, var(--cream) 40%, var(--gold-light) 50%, var(--cream) 60%); }

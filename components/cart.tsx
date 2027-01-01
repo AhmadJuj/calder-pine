@@ -78,9 +78,10 @@ export function CartButton() {
   const { count, setOpen } = useCart();
   return (
     <button type="button" className="cart-link icon-btn" aria-label={`Open cart, ${count} item${count === 1 ? "" : "s"}`} onClick={() => setOpen(true)}>
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-        <path d="M5 7h14l-1.2 12.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" />
-        <path d="M9 7a3 3 0 0 1 6 0" />
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.5 4h2.3l2.6 11.200h10.800L20.500 7.500H5.700" />
+        <circle cx="8.800" cy="19.200" r="1.500" />
+        <circle cx="16.800" cy="19.200" r="1.500" />
       </svg>
       {count > 0 && <span key={count} className="cart-badge">{count}</span>}
     </button>

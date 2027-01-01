@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/lib/format";
 import { whatsappLink } from "@/lib/settings";
+import OrderReceipts from "./OrderReceipts";
 import {
   METHOD_LABEL, PAYMENT_STATUSES, STATUSES, STATUS_LABEL, fmtDateTime,
   type Order, type OrderEvent, type PaymentStatus, type Status,
@@ -106,6 +107,8 @@ export default function OrderDrawer({
             <div className="tot"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
           </dl>
         </section>
+
+        {order.payment_method === "transfer" && <OrderReceipts orderId={order.id} receiptAt={order.receipt_at ?? null} />}
 
         <section className="od-sec">
           <h3>Customer</h3>

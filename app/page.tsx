@@ -12,7 +12,7 @@ const STORY_PHOTO = "/founder.webp"; // the founder on graduation day
 import { AddToCart, CartButton } from "@/components/cart";
 import { getProducts, formatPrice } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
-import { INSTAGRAM_URL } from "@/lib/social";
+import { INSTAGRAM_DM_URL, INSTAGRAM_URL } from "@/lib/social";
 
 export const revalidate = 60;
 
@@ -35,7 +35,7 @@ const reviews = [
   { q: "The good thing about them is that you can use them as formal belts as well. Highly recommended.", a: "Arsal Amin" },
 ];
 
-const trustItems = [...(SHOW_RATING ? ["★★★★★ 4.9 average rating"] : []), "Full-grain leather", "Lifetime buckle warranty", "Free exchanges", "40 sizes in one strap", "60-night fit guarantee"];
+const trustItems = [...(SHOW_RATING ? ["★★★★★ 4.9 average rating"] : []), "Full-grain leather", "Lifetime buckle warranty", "Free exchanges", "60-night fit guarantee"];
 
 function Logo() {
   return (
@@ -72,12 +72,6 @@ export default async function Home() {
         </nav>
         <Logo />
         <div className="nav-right">
-          <a href="#" aria-label="Search">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          </a>
-          <a href="#" aria-label="Account">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
-          </a>
           <CartButton />
         </div>
         <span className="header-line" aria-hidden="true" />
@@ -86,13 +80,13 @@ export default async function Home() {
       {/* HERO */}
       <section className="hero marble">
         <div className="hero-copy">
-          <p className="eyebrow gold intro" style={d(0)}>No holes. Forty sizes.</p>
-          <h1 aria-label="The belt that fits like it's not there.">
-            <span className="line"><span className="intro" style={d(1)}>The belt that</span></span>
-            <span className="line"><span className="intro" style={d(2)}>fits like it&rsquo;s</span></span>
-            <span className="line"><span className="intro" style={d(3)}>not there.</span></span>
+          <p className="eyebrow gold intro" style={d(0)}>No holes.</p>
+          <h1 aria-label="Belts that last, and fit just right.">
+            <span className="line"><span className="intro" style={d(1)}>Belts that</span></span>
+            <span className="line"><span className="intro" style={d(2)}>last, and fit</span></span>
+            <span className="line"><span className="intro" style={d(3)}>just right.</span></span>
           </h1>
-          <p className="lede intro" style={d(5)}>A hidden track replaces the holes, so you can adjust in quarter-inch steps. Interchangeable buckles, straps that last for years.</p>
+          <p className="lede intro" style={d(5)}>A hidden track replaces the holes, so you can adjust in quarter-inch steps. Swap the buckle or strap whenever you like.</p>
           <div className="hero-ctas intro" style={d(6)}>
             <a href="#shop" className="btn btn-gold btn-shine">Shop belts</a>
             <a href="#fit" className="btn btn-outline">See the fit</a>
@@ -258,31 +252,28 @@ export default async function Home() {
       {/* FOOTER */}
       <footer className="footer marble">
         <div className="footer-news" data-reveal>
-          <h3>Join the list</h3>
-          <p>New buckles, limited straps and early access. No spam.</p>
-          <form className="news-form" action="#">
-            <input type="email" placeholder="Email address" aria-label="Email address" />
-            <button type="button" className="btn btn-gold btn-shine">Subscribe</button>
-          </form>
+          <h3>Follow the journey</h3>
+          <p>New buckles, new straps and launch news, first on Instagram.</p>
+          <a href={INSTAGRAM_URL} className="btn btn-gold btn-shine" target="_blank" rel="noopener noreferrer">Follow @emerald_belts</a>
         </div>
         <div className="footer-cols" data-reveal style={d(2)}>
           <div>
             <h4>Shop</h4>
-            <a href="#shop">Belts</a><a href="#shop">Buckles</a><a href="#shop">Straps</a><a href="#shop">Gift sets</a>
+            <a href="#shop">Belts</a><a href="#shop">Buckles</a><a href="#shop">Straps</a>
           </div>
           <div>
             <h4>Help</h4>
-            <a href="#">Sizing</a><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Contact</a>
+            <a href="#fit">Sizing</a><a href="#how">How it works</a><a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer">Ask about an order</a>
           </div>
           <div>
             <h4>About</h4>
-            <a href="#story">Our story</a><a href="#">Workshop</a><a href="#">Warranty</a>
+            <a href="#story">Our story</a><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>
           </div>
         </div>
         <div className="footer-base">
           <Logo />
           <SocialLinks />
-          <span>© 2026 {settings.store_name}</span>
+          <span>© {new Date().getFullYear()} {settings.store_name}</span>
         </div>
       </footer>
     </>

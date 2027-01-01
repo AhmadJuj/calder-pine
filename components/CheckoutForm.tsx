@@ -1,15 +1,44 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart";
 import { BLUR_LIGHT, canOptimize } from "@/lib/images";
 import { supabase } from "@/lib/supabase";
 import { useSettings } from "@/components/settings";
 import { whatsappLink } from "@/lib/settings";
 import { formatPrice } from "@/lib/format";
+import { INSTAGRAM_DM_URL } from "@/lib/social";
+import PaymentDetails from "@/components/PaymentDetails";
+import ReceiptUpload from "@/components/ReceiptUpload";
 
-type Placed = { number: number; total: number; email: string; method: "cod" | "transfer" };
+type Placed = { id: string; number: number; total: number; email?: string; method: "cod" | "transfer" };
+
+// A transfer order waiting for its receipt is remembered in this browser, so the customer can
+// leave to pay in their banking app and still find the account details and upload box afterwards.
+const PENDING_KEY = "eb-pending-transfer";
+const PENDING_DAYS = 14;
+
+function readPending(): Placed | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING_KEY) || "null");
+    if (p?.id && Date.now() - p.at < PENDING_DAYS * 864e5) return { id: p.id, number: p.number, total: p.total, method: "transfer" };
+    localStorage.removeItem(PENDING_KEY);
+  } catch {}
+  return null;
+}
+function savePending(p: Placed | null) {
+  try {
+    if (p) localStorage.setItem(PENDING_KEY, JSON.stringify({ id: p.id, number: p.number, total: p.total, at: Date.now() }));
+    else localStorage.removeItem(PENDING_KEY);
+  } catch {}
+}
+
+function AskOnInstagram() {
+  return (
+    <p className="ask-ig">Questions about your order? <a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer">Message us on Instagram</a> <span>(optional)</span></p>
+  );
+}
 
 const FIELDS: { name: string; label: string; type?: string; autoComplete: string; required?: boolean; wide?: boolean; value?: string }[] = [
   { name: "name", label: "Full name", autoComplete: "name", required: true, wide: true },
@@ -26,11 +55,13 @@ export default function CheckoutForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placed, setPlaced] = useState<Placed | null>(null);
+  const [pending, setPending] = useState<Placed | null>(null);
+  useEffect(() => setPending(readPending()), []);
 
   const settings = useSettings();
   const methods = [
     settings.cod_enabled && { id: "cod" as const, label: "Cash on delivery", hint: "Pay the rider when your order arrives." },
-    settings.transfer_enabled && { id: "transfer" as const, label: "Bank / JazzCash / Easypaisa transfer", hint: "We'll show the account details after you place the order." },
+    settings.transfer_enabled && { id: "transfer" as const, label: "JazzCash / bank transfer", hint: "We'll show the account details next. Pay, then upload your receipt there." },
   ].filter(Boolean) as { id: "cod" | "transfer"; label: string; hint: string }[];
   const [method, setMethod] = useState<"cod" | "transfer">(methods[0]?.id ?? "cod");
   const shipping = subtotal >= settings.free_shipping_at || subtotal === 0 ? 0 : settings.shipping_fee;
@@ -51,8 +82,10 @@ export default function CheckoutForm() {
       setError(err.message || "Something went wrong. Please try again.");
       return;
     }
-    const r = res as { number: number; total: number };
-    setPlaced({ number: r.number, total: Number(r.total), email: data.email, method: data.payment_method === "transfer" ? "transfer" : "cod" });
+    const r = res as { id: string; number: number; total: number };
+    const order: Placed = { id: r.id, number: r.number, total: Number(r.total), email: data.email, method: data.payment_method === "transfer" ? "transfer" : "cod" };
+    setPlaced(order);
+    if (order.method === "transfer") savePending(order);
     clear();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -68,15 +101,17 @@ export default function CheckoutForm() {
         ) : (
           <>
             <p className="lede">Please send <strong>{formatPrice(placed.total)}</strong> and include order <strong>#{placed.number}</strong> as the reference. We ship as soon as the payment arrives.</p>
-            <p className="pay-details">{settings.transfer_details}</p>
+            <PaymentDetails text={settings.transfer_details} />
+            <ReceiptUpload orderId={placed.id} onSent={() => { savePending(null); setPending(null); }} />
           </>
         )}
         <div className="done-actions">
           {whatsappLink(settings.whatsapp) && (
             <a className="btn btn-ghost" href={whatsappLink(settings.whatsapp, `Hi, I just placed order #${placed.number} (${formatPrice(placed.total)}).`)!} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           )}
-          <Link href="/" className="btn btn-gold">Back to the shop</Link>
+          <Link href="/" className="btn btn-outline">Back to the shop</Link>
         </div>
+        <AskOnInstagram />
       </section>
     );
   }
@@ -86,6 +121,7 @@ export default function CheckoutForm() {
       <section className="checkout-done">
         <h1>Your cart is empty</h1>
         <p className="lede">Add a belt or buckle, then come back here to check out.</p>
+        {pending && <button type="button" className="btn btn-outline" onClick={() => setPlaced(pending)}>Pay or upload receipt for order #{pending.number}</button>}
         <Link href="/#shop" className="btn btn-gold">Shop best sellers</Link>
       </section>
     );
@@ -96,6 +132,7 @@ export default function CheckoutForm() {
       <form className="checkout-form" onSubmit={onSubmit} noValidate={false}>
         <p className="eyebrow gold">Checkout</p>
         <h1>Delivery details</h1>
+        {pending && <p className="pay-note">Order #{pending.number} is waiting for payment. <button type="button" className="link-btn" onClick={() => setPlaced(pending)}>Pay or upload your receipt</button></p>}
         <div className="field-grid">
           {FIELDS.map((f) => (
             <label key={f.name} className={`field ${f.wide ? "wide" : ""}`}>
@@ -144,6 +181,7 @@ export default function CheckoutForm() {
           <div className="sum-total"><dt>Total</dt><dd>{formatPrice(total)}</dd></div>
         </dl>
         <p className="muted small">Prices are confirmed by our system when you place the order.</p>
+        <AskOnInstagram />
       </aside>
     </div>
   );

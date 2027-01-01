@@ -66,6 +66,11 @@ export default function OrdersPanel({ onChanged }: { onChanged?: () => void }) {
     if (!window.confirm(`Delete order #${o.number} permanently? This can't be undone. Items are NOT returned to stock — cancel the order first if you want that.`)) return;
     const { error } = await supabase().from("orders").delete().eq("id", o.id);
     if (error) return setErr(error.message);
+    if (o.receipt_at) { // don't keep a customer's payment receipt after the order is gone
+      const box = supabase().storage.from("payment-receipts");
+      const { data: files } = await box.list(o.id);
+      if (files?.length) await box.remove(files.map((f) => `${o.id}/${f.name}`));
+    }
     setOpenId(null);
     setOrders((prev) => prev?.filter((x) => x.id !== o.id) ?? null);
     onChanged?.();
@@ -172,7 +177,7 @@ export default function OrdersPanel({ onChanged }: { onChanged?: () => void }) {
                   <td className="nowrap">{fmtDate(o.created_at)}</td>
                   <td>{o.customer_name}<br /><span className="muted small">{o.city}{o.phone ? ` · ${o.phone}` : ""}</span></td>
                   <td className="hide-sm">{itemCount(o)}</td>
-                  <td><span className={`pill p-${o.payment_status}`}>{o.payment_status}</span><br /><span className="muted small">{o.payment_method === "cod" ? "COD" : "Transfer"}</span></td>
+                  <td><span className={`pill p-${o.payment_status}`}>{o.payment_status}</span><br /><span className="muted small">{o.payment_method === "cod" ? "COD" : o.receipt_at ? "Transfer · receipt ✓" : "Transfer"}</span></td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <select className={`pill-select s-${o.status}`} value={o.status} onChange={(e) => patch(o, { status: e.target.value as Status })} aria-label={`Status of order ${o.number}`}>
                       {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
