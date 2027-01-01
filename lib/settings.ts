@@ -15,7 +15,7 @@ export type StoreSettings = {
 /** Used until the store_settings table exists or if Supabase can't be reached. */
 export const DEFAULT_SETTINGS: StoreSettings = {
   store_name: "Emerald Belts",
-  announcement: "Free shipping over Rs 3,000 · 60-night fit guarantee",
+  announcement: "Opening soon",
   shipping_fee: 250,
   free_shipping_at: 3000,
   cod_enabled: true,
