@@ -172,6 +172,7 @@ h4 { font-weight: 500; font-size: 0.85rem; }
 .stars { color: var(--gold); letter-spacing: 0.2em; margin-bottom: 1rem; }
 .review blockquote { font-size: 1.08rem; margin-bottom: 1.2rem; }
 .review figcaption { font-size: 0.9rem; }
+.review-note { text-align: center; font-size: 0.9rem; margin-top: 1.8rem; }
 
 /* Footer */
 .footer { padding: 5rem clamp(1.2rem, 6vw, 6rem) 2rem; text-align: center; }
@@ -763,3 +764,26 @@ html.is-scrolling .marble::before, html.is-scrolling .marble::after { animation-
 .pay-option em { font-style: normal; font-size: .88rem; color: var(--muted); }
 .pay-details { white-space: pre-line; background: #fff; border: 1px dashed var(--gold); border-radius: 12px; padding: 1rem 1.2rem; max-width: 520px; margin: 0 auto 1.5rem; text-align: left; }
 .done-actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+
+/* =========================================================
+   BANNER BELT: a real render that sways in 3D (transform only)
+   ========================================================= */
+.hero-belt { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1100px; }
+.hero-belt::before { content: ""; position: absolute; inset: 4%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(236, 208, 138, .42), rgba(64, 176, 156, .26) 55%, transparent); }
+.hero-belt::after { content: ""; position: absolute; left: 8%; right: 8%; top: 76%; height: 13%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(2, 18, 15, .7), transparent); }
+.hero-belt-turn { position: relative; z-index: 1; width: 108%; margin: 0 -4%; animation: belt-turn 10s ease-in-out infinite; will-change: transform; }
+.hero-belt-turn img { display: block; width: 100%; height: auto; }
+.hero-belt-shine { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask: url(/hero-belt.webp) center / 100% 100% no-repeat; mask: url(/hero-belt.webp) center / 100% 100% no-repeat; }
+.hero-belt-shine::before { content: ""; position: absolute; inset: -10% 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 214, .3), transparent);
+  transform: translateX(-120%) skewX(-18deg); animation: belt-shine 8s ease-in-out 1.5s infinite; }
+@keyframes belt-turn {
+  0%, 100% { transform: translateY(0) rotateY(-13deg) rotateX(2deg); }
+  50% { transform: translateY(-12px) rotateY(13deg) rotateX(-2deg); }
+}
+@keyframes belt-shine { 0%, 45% { transform: translateX(-120%) skewX(-18deg); } 85%, 100% { transform: translateX(300%) skewX(-18deg); } }
+@media (max-width: 800px) { .hero-belt-turn { width: 100%; margin: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-belt-turn, .hero-belt-shine::before { animation: none; } }

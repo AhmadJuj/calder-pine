@@ -3,7 +3,7 @@ import BeltArt from "@/components/BeltArt";
 import FitComparison from "@/components/FitComparison";
 import Motion from "@/components/Motion";
 import Gallery from "@/components/Gallery";
-import Hero3D from "@/components/hero3d/Hero3D";
+import HeroBelt from "@/components/HeroBelt";
 import MobileMenu from "@/components/MobileMenu";
 import { BLUR, BLUR_LIGHT, canOptimize } from "@/lib/images";
 
@@ -20,10 +20,11 @@ const steps = [
   { n: "03", t: "Trim it once", d: "Cut it to length at home with scissors. It fits like this for years." },
 ];
 
+// Real words from friends who bought a belt, lightly tidied for grammar
 const reviews = [
-  { q: "I didn't realise how much a belt bothered me until it stopped bothering me.", a: "Marcus T.", s: "Obsidian Track Belt" },
-  { q: "Swapping buckles between work and weekend takes ten seconds. Beautiful finish.", a: "Priya R.", s: "Saddle & Gold Set" },
-  { q: "The fit is exact. Sitting, standing, after dinner — no more in-between holes.", a: "Daniel K.", s: "Verde Gilt Buckle" },
+  { q: "I'm a skinny guy, and I always had the hassle of punching extra holes in my belts. Emerald Belts made my life easy! I've been using mine for almost a year, and it still fits even though I've gained some weight.", a: "Muhammad Ali" },
+  { q: "These belts are very easy to use, and to mix and match with my outfits. I can change the buckles and straps myself. I'd surely recommend them.", a: "Soha Batool" },
+  { q: "The good thing about them is that you can use them as formal belts as well. Highly recommended.", a: "Arsal Amin" },
 ];
 
 const trustItems = ["★★★★★ 4.9 average rating", "Full-grain leather", "Lifetime buckle warranty", "Free exchanges", "40 sizes in one strap", "60-night fit guarantee"];
@@ -86,7 +87,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="hero-3d-wrap" data-art>
-          <Hero3D />
+          <HeroBelt />
         </div>
         <a href="#shop" className="scroll-cue" aria-label="Scroll to shop"><span /></a>
         <div className="sparks" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
@@ -221,14 +222,14 @@ export default async function Home() {
         <div className="review-grid">
           {reviews.map((r, i) => (
             <figure key={r.a} className="review" data-reveal style={d(i * 2)}>
-              <div className="stars">★★★★★</div>
               <blockquote>&ldquo;{r.q}&rdquo;</blockquote>
               <figcaption>
-                <strong>{r.a}</strong> · <span className="muted">{r.s}</span>
+                <strong>{r.a}</strong>
               </figcaption>
             </figure>
           ))}
         </div>
+        <p className="review-note muted" data-reveal>A small sample purchased by friends.</p>
       </section>
 
       {/* FOOTER */}
