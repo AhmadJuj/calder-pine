@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/components/cart";
 import { BLUR_LIGHT, canOptimize } from "@/lib/images";
-import { FREE_SHIPPING_AT } from "@/lib/supabase";
+import { useSettings } from "@/components/settings";
 import { formatPrice } from "@/lib/format";
 
 /** Slide-out cart. Rendered once in the root layout, outside the header. */
 export default function CartDrawer() {
   const { items, open, setOpen, setQty, remove, subtotal, count } = useCart();
   const panel = useRef<HTMLDivElement>(null);
+  const { free_shipping_at: FREE_SHIPPING_AT } = useSettings();
   const toFree = Math.max(0, FREE_SHIPPING_AT - subtotal);
-  const pct = Math.min(100, (subtotal / FREE_SHIPPING_AT) * 100);
+  const pct = FREE_SHIPPING_AT > 0 ? Math.min(100, (subtotal / FREE_SHIPPING_AT) * 100) : 100;
 
   useEffect(() => {
     document.documentElement.classList.toggle("cart-open", open);

@@ -52,7 +52,7 @@ export default function FitComparison() {
 
       <div className="fit-row">
         <div className="fit-head">
-          <h4>Calder track belt</h4>
+          <h4>Emerald track belt</h4>
           <span className="fit-meta">40 sizes · &frac14;&Prime; apart</span>
         </div>
         <div className="strap track">

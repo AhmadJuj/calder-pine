@@ -123,7 +123,7 @@ begin
     raise exception 'Some items in your cart are no longer available. Please refresh and try again.';
   end if;
 
-  v_shipping := case when v_subtotal >= 75 then 0 else 8 end;
+  v_shipping := case when v_subtotal >= 3000 then 0 else 250 end;  -- rupees
 
   insert into public.orders (customer_name, email, phone, address, city, postal_code, country, notes, subtotal, shipping, total)
   values (left(trim(p_customer->>'name'), 120), left(lower(trim(p_customer->>'email')), 200), left(p_customer->>'phone', 40),

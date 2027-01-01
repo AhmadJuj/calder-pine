@@ -11,6 +11,7 @@ import { BLUR, BLUR_LIGHT, canOptimize, unsplash } from "@/lib/images";
 const STORY_PHOTO = unsplash("1607969889406-f60ce0c51311", 900, 1200); // craftsman working leather at his bench
 import { AddToCart, CartButton } from "@/components/cart";
 import { getProducts, formatPrice } from "@/lib/products";
+import { getSettings } from "@/lib/settings";
 
 export const revalidate = 60;
 
@@ -30,12 +31,12 @@ const trustItems = ["★★★★★ 4.9 average rating", "Full-grain leather", 
 
 function Logo() {
   return (
-    <a href="#" className="logo" aria-label="Calder & Pine home">
+    <a href="#" className="logo" aria-label="Emerald Belts home">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path d="M12 2 L5 12 H9 L4 19 H20 L15 12 H19 Z" fill="currentColor" />
-        <rect x="11" y="19" width="2" height="3" fill="currentColor" />
+        <path d="M7 3h10l4.5 5.5L12 21 2.5 8.5Z" fill="currentColor" />
+        <path d="M2.5 8.5h19M7 3l2.2 5.5L12 21l2.8-12.5L17 3M9.2 8.5h5.6" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="0.9" strokeLinejoin="round" />
       </svg>
-      <span>CALDER &amp; PINE</span>
+      <span>EMERALD BELTS</span>
     </a>
   );
 }
@@ -43,11 +44,11 @@ function Logo() {
 const d = (i: number) => ({ "--d": `${i * 90}ms` }) as React.CSSProperties;
 
 export default async function Home() {
-  const { products } = await getProducts();
+  const [{ products }, settings] = await Promise.all([getProducts(), getSettings()]);
   return (
     <>
       <Motion />
-      <div className="announce">Free shipping over $75 · 60-night fit guarantee</div>
+      <div className="announce">{settings.announcement}</div>
 
       <header className="header">
         <MobileMenu />
@@ -92,7 +93,7 @@ export default async function Home() {
         <div className="sparks" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
       </section>
 
-      <section className="trust" aria-label="Why Calder & Pine">
+      <section className="trust" aria-label="Why Emerald Belts">
         <div className="marquee">
           {[0, 1].map((k) => (
             <div className="marquee-track" key={k} aria-hidden={k === 1}>
@@ -111,10 +112,12 @@ export default async function Home() {
           <h2>Best sellers</h2>
         </div>
         <div className="grid">
-          {products.map((p, i) => (
-            <article key={p.id} className="card" data-reveal style={d(i)}>
+          {products.map((p, i) => {
+            const soldOut = p.stock != null && p.stock <= 0;
+            return (
+            <article key={p.id} className={`card ${soldOut ? "is-sold-out" : ""}`} data-reveal style={d(i)}>
               <div className={`card-media ${p.image_url ? "has-photo" : ""}`}>
-                {p.tag && <span className="tag">{p.tag}</span>}
+                {soldOut ? <span className="tag">Sold out</span> : p.tag && <span className="tag">{p.tag}</span>}
                 {p.image_url ? (
                   <Image
                     src={p.image_url}
@@ -136,11 +139,16 @@ export default async function Home() {
                 {p.subtitle && <p className="muted">{p.subtitle}</p>}
                 <div className="card-foot">
                   <span className="price">{formatPrice(p.price)}</span>
-                  <AddToCart product={{ id: p.id, name: p.name, price: p.price, image: p.image_url }} />
+                  {soldOut ? (
+                    <button type="button" className="btn btn-ghost btn-sm add-btn" disabled>Sold out</button>
+                  ) : (
+                    <AddToCart product={{ id: p.id, name: p.name, price: p.price, image: p.image_url }} />
+                  )}
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -247,7 +255,7 @@ export default async function Home() {
         </div>
         <div className="footer-base">
           <Logo />
-          <span>© 2026 Calder &amp; Pine</span>
+          <span>© 2026 {settings.store_name}</span>
         </div>
       </footer>
     </>

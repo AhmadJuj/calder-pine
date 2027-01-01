@@ -213,7 +213,7 @@ h4 { font-weight: 500; font-size: 0.85rem; }
 }
 
 /* Product photos from Supabase */
-.card-media.has-photo { background: var(--cream-2); }
+.card-media.has-photo { background: #fff; }
 .card-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
 .card:hover .card-photo { transform: scale(1.04); }
 .card-media .tag { z-index: 1; }
@@ -748,3 +748,18 @@ html.lenis, html.lenis body { height: auto; }
 /* While the page is actively scrolling, the ambient marble motion holds still,
    leaving the graphics chip free to keep scrolling at full frame rate */
 html.is-scrolling .marble::before, html.is-scrolling .marble::after { animation-play-state: paused; }
+
+/* Sold-out products */
+.card.is-sold-out .card-photo { filter: grayscale(.6); opacity: .7; }
+.add-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Checkout payment choice */
+.pay-methods { border: 0; display: grid; gap: .6rem; margin: 1.2rem 0; }
+.pay-methods legend { font-family: var(--display); font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--emerald); margin-bottom: .6rem; }
+.pay-option { display: flex; gap: .8rem; align-items: flex-start; padding: .9rem 1rem; border: 1px solid rgba(12, 74, 64, .18); border-radius: 12px; cursor: pointer; transition: border-color .2s, background .2s; }
+.pay-option.is-on { border-color: var(--emerald); background: rgba(12, 74, 64, .04); }
+.pay-option input { margin-top: .25rem; accent-color: var(--emerald); }
+.pay-option span { display: grid; gap: .15rem; }
+.pay-option em { font-style: normal; font-size: .88rem; color: var(--muted); }
+.pay-details { white-space: pre-line; background: #fff; border: 1px dashed var(--gold); border-radius: 12px; padding: 1rem 1.2rem; max-width: 520px; margin: 0 auto 1.5rem; text-align: left; }
+.done-actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }

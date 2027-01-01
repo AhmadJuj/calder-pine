@@ -3,7 +3,7 @@ import SimpleHeader from "@/components/SimpleHeader";
 import CheckoutForm from "@/components/CheckoutForm";
 
 export const metadata: Metadata = {
-  title: "Checkout — Calder & Pine",
+  title: "Checkout — Emerald Belts",
   robots: { index: false },
 };
 

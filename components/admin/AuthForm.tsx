@@ -29,7 +29,7 @@ export default function AuthForm() {
 
   return (
     <section className="admin-card narrow auth">
-      <p className="eyebrow">Calder &amp; Pine</p>
+      <p className="eyebrow">Emerald Belts</p>
       <h1>{mode === "signin" ? "Admin sign in" : "Create admin account"}</h1>
       {mode === "signup" && <p className="muted small">The first account created on this shop becomes its admin.</p>}
       <form onSubmit={onSubmit}>

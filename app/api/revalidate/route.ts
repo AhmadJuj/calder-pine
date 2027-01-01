@@ -16,6 +16,6 @@ export async function POST(req: Request) {
   const { data: isAdmin, error } = await sb.rpc("is_admin");
   if (error || !isAdmin) return Response.json({ ok: false }, { status: 403 });
 
-  revalidatePath("/");
+  revalidatePath("/", "layout"); // products, settings and every page that shows them
   return Response.json({ ok: true });
 }

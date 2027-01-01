@@ -3,16 +3,18 @@ import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/lib/format";
+import { useSettings } from "@/components/settings";
 
 type Product = {
   id: number; name: string; subtitle: string | null; price: number; image_url: string | null; tag: string | null;
-  sort_order: number; active: boolean;
+  sort_order: number; active: boolean; stock: number | null;
 };
 type Draft = Omit<Product, "id"> & { id?: number };
 
-const EMPTY: Draft = { name: "", subtitle: "", price: 0, image_url: "", tag: "", sort_order: 0, active: true };
+const EMPTY: Draft = { name: "", subtitle: "", price: 0, image_url: "", tag: "", sort_order: 0, active: true, stock: null };
 
 export default function ProductsPanel({ session }: { session: Session }) {
+  const { low_stock_at } = useSettings();
   const [rows, setRows] = useState<Product[] | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -20,7 +22,7 @@ export default function ProductsPanel({ session }: { session: Session }) {
   const [note, setNote] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase().from("products").select("id, name, subtitle, price, image_url, tag, sort_order, active").order("sort_order").order("id");
+    const { data, error } = await supabase().from("products").select("id, name, subtitle, price, image_url, tag, sort_order, active, stock").order("sort_order").order("id");
     if (error) return setErr(error.message);
     setRows((data ?? []).map((r) => ({ ...r, price: Number(r.price) })) as Product[]);
   }, []);
@@ -41,6 +43,7 @@ export default function ProductsPanel({ session }: { session: Session }) {
     const row = {
       name: draft.name.trim(), subtitle: draft.subtitle?.trim() || null, price: Number(draft.price),
       image_url: draft.image_url?.trim() || null, tag: draft.tag?.trim() || null, sort_order: Number(draft.sort_order) || 0, active: draft.active,
+      stock: draft.stock == null || String(draft.stock) === "" ? null : Math.max(0, Math.round(Number(draft.stock))),
     };
     const q = draft.id ? supabase().from("products").update(row).eq("id", draft.id) : supabase().from("products").insert(row);
     const { error } = await q;
@@ -54,6 +57,14 @@ export default function ProductsPanel({ session }: { session: Session }) {
   async function toggle(p: Product) {
     setRows((prev) => prev?.map((r) => (r.id === p.id ? { ...r, active: !p.active } : r)) ?? null);
     const { error } = await supabase().from("products").update({ active: !p.active }).eq("id", p.id);
+    if (error) { setErr(error.message); load(); } else refreshShop();
+  }
+
+  async function setStock(p: Product, value: string) {
+    const stock = value.trim() === "" ? null : Math.max(0, Math.round(Number(value)));
+    if (stock === p.stock || Number.isNaN(stock)) return;
+    setRows((prev) => prev?.map((r) => (r.id === p.id ? { ...r, stock } : r)) ?? null);
+    const { error } = await supabase().from("products").update({ stock }).eq("id", p.id);
     if (error) { setErr(error.message); load(); } else refreshShop();
   }
 
@@ -103,6 +114,11 @@ export default function ProductsPanel({ session }: { session: Session }) {
               <span className="muted small">{p.subtitle}</span>
             </div>
             <span className="p-price">{formatPrice(p.price)}</span>
+            <label className={`p-stock ${p.stock != null && p.stock <= 0 ? "out" : p.stock != null && p.stock <= low_stock_at ? "low" : ""}`} title="Stock — leave empty for unlimited">
+              <span>Stock</span>
+              <input key={`${p.id}-${p.stock}`} type="number" min={0} defaultValue={p.stock ?? ""} placeholder="∞"
+                onBlur={(e) => setStock(p, e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} aria-label={`Stock for ${p.name}`} />
+            </label>
             <label className="switch" title={p.active ? "Visible in shop" : "Hidden from shop"}>
               <input type="checkbox" checked={p.active} onChange={() => toggle(p)} aria-label={`Show ${p.name} in shop`} />
               <span />
@@ -123,8 +139,9 @@ export default function ProductsPanel({ session }: { session: Session }) {
             <div className="field-grid">
               <label className="field wide"><span>Name</span><input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} required maxLength={120} /></label>
               <label className="field wide"><span>Short description</span><input value={draft.subtitle ?? ""} onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })} maxLength={160} /></label>
-              <label className="field"><span>Price (USD)</span><input type="number" step="0.01" min="0" value={draft.price} onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })} required /></label>
+              <label className="field"><span>Price (Rs)</span><input type="number" step="1" min="0" value={draft.price} onChange={(e) => setDraft({ ...draft, price: Number(e.target.value) })} required /></label>
               <label className="field"><span>Badge (optional)</span><input value={draft.tag ?? ""} onChange={(e) => setDraft({ ...draft, tag: e.target.value })} placeholder="New, Gift set…" maxLength={24} /></label>
+              <label className="field"><span>Stock (empty = unlimited)</span><input type="number" min="0" step="1" value={draft.stock ?? ""} onChange={(e) => setDraft({ ...draft, stock: e.target.value === "" ? null : Number(e.target.value) })} /></label>
               <label className="field"><span>Display order</span><input type="number" value={draft.sort_order} onChange={(e) => setDraft({ ...draft, sort_order: Number(e.target.value) })} /></label>
               <label className="field check"><input type="checkbox" checked={draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} /><span>Visible in shop</span></label>
               <div className="field wide">

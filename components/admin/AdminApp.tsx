@@ -6,14 +6,40 @@ import AuthForm from "./AuthForm";
 import Overview from "./Overview";
 import OrdersPanel from "./OrdersPanel";
 import ProductsPanel from "./ProductsPanel";
+import CustomersPanel from "./CustomersPanel";
+import SettingsPanel from "./SettingsPanel";
 
-type Tab = "overview" | "orders" | "products";
+type Tab = "overview" | "orders" | "products" | "customers" | "settings";
+const TABS: { id: Tab; label: string }[] = [
+  { id: "overview", label: "Dashboard" },
+  { id: "orders", label: "Orders" },
+  { id: "products", label: "Products" },
+  { id: "customers", label: "Customers" },
+  { id: "settings", label: "Settings" },
+];
 
 export default function AdminApp() {
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<Tab>("overview");
+  const [newCount, setNewCount] = useState(0);
+
+  const countNew = useCallback(async () => {
+    const { count } = await supabase().from("orders").select("id", { count: "exact", head: true }).eq("status", "new");
+    setNewCount(count ?? 0);
+  }, []);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    countNew();
+    const t = setInterval(() => document.visibilityState === "visible" && countNew(), 60_000);
+    return () => clearInterval(t);
+  }, [isAdmin, countNew]);
+
+  useEffect(() => {
+    document.title = newCount > 0 ? `(${newCount}) Admin — Emerald Belts` : "Admin — Emerald Belts";
+  }, [newCount]);
 
   const checkAdmin = useCallback(async (s: Session | null) => {
     if (!s) return setIsAdmin(null);
@@ -53,9 +79,10 @@ export default function AdminApp() {
     <div className="admin-shell">
       <aside className="admin-nav">
         <p className="eyebrow">Admin</p>
-        {(["overview", "orders", "products"] as Tab[]).map((t) => (
-          <button key={t} className={tab === t ? "is-active" : ""} onClick={() => setTab(t)}>
-            {t[0].toUpperCase() + t.slice(1)}
+        {TABS.map((t) => (
+          <button key={t.id} className={tab === t.id ? "is-active" : ""} onClick={() => setTab(t.id)}>
+            {t.label}
+            {t.id === "orders" && newCount > 0 && <span className="nav-badge" aria-label={`${newCount} new`}>{newCount}</span>}
           </button>
         ))}
         <div className="admin-user">
@@ -65,8 +92,10 @@ export default function AdminApp() {
       </aside>
       <section className="admin-main">
         {tab === "overview" && <Overview onOpen={setTab} />}
-        {tab === "orders" && <OrdersPanel />}
+        {tab === "orders" && <OrdersPanel onChanged={countNew} />}
         {tab === "products" && <ProductsPanel session={session} />}
+        {tab === "customers" && <CustomersPanel />}
+        {tab === "settings" && <SettingsPanel session={session} />}
       </section>
     </div>
   );

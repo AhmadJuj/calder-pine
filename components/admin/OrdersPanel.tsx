@@ -1,102 +1,194 @@
 "use client";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { formatPrice } from "@/lib/format";
+import { useSettings } from "@/components/settings";
+import OrderDrawer from "./OrderDrawer";
+import PrintOrders from "./Invoice";
+import {
+  METHOD_LABEL, ORDER_SELECT, PAYMENT_STATUSES, STATUSES, STATUS_LABEL, downloadCsv, fmtDate, fmtDateTime, itemCount, toOrder,
+  type Order, type PaymentStatus, type Status,
+} from "./shared";
 
-const STATUSES = ["new", "paid", "shipped", "delivered", "cancelled"] as const;
-type Status = (typeof STATUSES)[number];
-type Item = { name: string; unit_price: number; qty: number };
-type Order = {
-  id: string; number: number; created_at: string; status: Status; customer_name: string; email: string; phone: string | null;
-  address: string; city: string; postal_code: string | null; country: string; notes: string | null;
-  subtotal: number; shipping: number; total: number; order_items: Item[];
-};
+const PAGE = 100;
 
-export default function OrdersPanel() {
+export default function OrdersPanel({ onChanged }: { onChanged?: () => void }) {
+  const settings = useSettings();
   const [orders, setOrders] = useState<Order[] | null>(null);
-  const [filter, setFilter] = useState<Status | "all">("all");
+  const [more, setMore] = useState(false);
+  const [status, setStatus] = useState<Status | "all" | "open">("open");
+  const [pay, setPay] = useState<PaymentStatus | "all">("all");
+  const [q, setQ] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [picked, setPicked] = useState<Set<string>>(new Set());
   const [openId, setOpenId] = useState<string | null>(null);
+  const [printing, setPrinting] = useState<Order[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const loaded = useRef(PAGE); // how many orders are currently loaded
+  const donePrinting = useCallback(() => setPrinting(null), []);
 
-  const load = useCallback(async () => {
-    const { data, error } = await supabase()
-      .from("orders")
-      .select("*, order_items(name, unit_price, qty)")
-      .order("created_at", { ascending: false });
+  const load = useCallback(async (limit = loaded.current) => {
+    const { data, error } = await supabase().from("orders").select(ORDER_SELECT).order("created_at", { ascending: false }).range(0, limit - 1);
     if (error) return setErr(error.message);
-    setOrders(data as Order[]);
+    loaded.current = limit;
+    setErr(null);
+    setOrders((data as Order[]).map(toOrder));
+    setMore((data?.length ?? 0) === limit);
   }, []);
-  useEffect(() => { load(); }, [load]);
 
-  async function setStatus(o: Order, status: Status) {
-    setOrders((prev) => prev?.map((x) => (x.id === o.id ? { ...x, status } : x)) ?? null); // optimistic
-    const { error } = await supabase().from("orders").update({ status }).eq("id", o.id);
-    if (error) { setErr(error.message); load(); }
+  useEffect(() => {
+    load();
+    const t = setInterval(() => document.visibilityState === "visible" && load(), 60_000); // pick up new orders
+    return () => clearInterval(t);
+  }, [load]);
+
+  const patch = useCallback(async (o: Order, p: Partial<Order>) => {
+    setOrders((prev) => prev?.map((x) => (x.id === o.id ? { ...x, ...p } : x)) ?? null); // optimistic
+    const { error } = await supabase().from("orders").update(p).eq("id", o.id);
+    if (error) { setErr(error.message); load(); return false; }
+    onChanged?.();
+    return true;
+  }, [load, onChanged]);
+
+  async function bulk(p: Partial<Order>) {
+    const ids = [...picked];
+    if (!ids.length) return;
+    setOrders((prev) => prev?.map((x) => (picked.has(x.id) ? { ...x, ...p } : x)) ?? null);
+    const { error } = await supabase().from("orders").update(p).in("id", ids);
+    if (error) setErr(error.message);
+    setPicked(new Set());
+    load();
+    onChanged?.();
   }
 
-  if (err) return <p className="form-error">{err}</p>;
+  async function remove(o: Order) {
+    if (!window.confirm(`Delete order #${o.number} permanently? This can't be undone. Items are NOT returned to stock — cancel the order first if you want that.`)) return;
+    const { error } = await supabase().from("orders").delete().eq("id", o.id);
+    if (error) return setErr(error.message);
+    setOpenId(null);
+    setOrders((prev) => prev?.filter((x) => x.id !== o.id) ?? null);
+    onChanged?.();
+  }
+
+  const shown = useMemo(() => {
+    if (!orders) return [];
+    const needle = q.trim().toLowerCase().replace(/^#/, "");
+    const digits = needle.replace(/\D/g, "");
+    return orders.filter((o) => {
+      if (status === "open" ? !(o.status === "new" || o.status === "confirmed") : status !== "all" && o.status !== status) return false;
+      if (pay !== "all" && o.payment_status !== pay) return false;
+      const d = new Date(o.created_at).toLocaleDateString("en-CA"); // local YYYY-MM-DD
+      if (from && d < from) return false;
+      if (to && d > to) return false;
+      if (!needle) return true;
+      return (
+        String(o.number) === needle ||
+        o.customer_name.toLowerCase().includes(needle) ||
+        o.email.includes(needle) ||
+        o.city.toLowerCase().includes(needle) ||
+        (o.tracking_number ?? "").toLowerCase().includes(needle) ||
+        (digits.length >= 4 && (o.phone ?? "").replace(/\D/g, "").includes(digits))
+      );
+    });
+  }, [orders, q, status, pay, from, to]);
+
+  function exportCsv() {
+    downloadCsv(`orders-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Order", "Date", "Status", "Payment method", "Payment", "Customer", "Phone", "Email", "Address", "City", "Postal code", "Country", "Items", "Subtotal", "Shipping", "Total", "Courier", "Tracking", "Customer note", "Private note"],
+      shown.map((o) => [o.number, fmtDateTime(o.created_at), STATUS_LABEL[o.status], METHOD_LABEL[o.payment_method], o.payment_status, o.customer_name, o.phone, o.email, o.address, o.city, o.postal_code, o.country,
+        o.order_items.map((i) => `${i.qty} x ${i.name}`).join("; "), o.subtotal, o.shipping, o.total, o.courier, o.tracking_number, o.notes, o.admin_note]));
+  }
+
+  if (err && !orders) return <p className="form-error">{err}</p>;
   if (!orders) return <div className="admin-loading"><span className="spinner" /> Loading orders…</div>;
-  const shown = filter === "all" ? orders : orders.filter((o) => o.status === filter);
+
+  const open = orders.find((o) => o.id === openId) ?? null;
+  const allPicked = shown.length > 0 && shown.every((o) => picked.has(o.id));
+  const count = (s: Status | "all" | "open") =>
+    s === "all" ? orders.length : s === "open" ? orders.filter((o) => o.status === "new" || o.status === "confirmed").length : orders.filter((o) => o.status === s).length;
 
   return (
     <>
       <div className="card-row">
         <h1 className="admin-title">Orders</h1>
-        <button className="btn btn-ghost btn-sm" onClick={load}>Refresh</button>
+        <div className="row-actions">
+          <button className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={!shown.length}>Export CSV</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => load()}>Refresh</button>
+        </div>
       </div>
+      {err && <p className="form-error">{err}</p>}
+
       <div className="chips">
-        {(["all", ...STATUSES] as const).map((s) => (
-          <button key={s} className={filter === s ? "is-active" : ""} onClick={() => setFilter(s)}>
-            {s} <span>{s === "all" ? orders.length : orders.filter((o) => o.status === s).length}</span>
+        {(["open", "all", ...STATUSES] as const).map((s) => (
+          <button key={s} className={status === s ? "is-active" : ""} onClick={() => setStatus(s)}>
+            {s === "open" ? "To do" : s === "all" ? "All" : STATUS_LABEL[s]} <span>{count(s)}</span>
           </button>
         ))}
       </div>
+
+      <div className="filters">
+        <input className="search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order #, name, phone, email, city, tracking…" aria-label="Search orders" />
+        <select value={pay} onChange={(e) => setPay(e.target.value as PaymentStatus | "all")} aria-label="Payment status">
+          <option value="all">Any payment</option>
+          {PAYMENT_STATUSES.map((s) => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
+        </select>
+        <label className="date-f"><span>From</span><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+        <label className="date-f"><span>To</span><input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+        {(q || pay !== "all" || from || to) && <button className="link-btn" onClick={() => { setQ(""); setPay("all"); setFrom(""); setTo(""); }}>Clear</button>}
+      </div>
+
+      {picked.size > 0 && (
+        <div className="bulk-bar">
+          <strong>{picked.size} selected</strong>
+          <button className="btn btn-ghost btn-sm" onClick={() => bulk({ status: "confirmed" })}>Confirm</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => bulk({ status: "shipped" })}>Mark shipped</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => bulk({ status: "delivered" })}>Mark delivered</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => bulk({ payment_status: "paid" })}>Mark paid</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => setPrinting(orders.filter((o) => picked.has(o.id)))}>Print invoices</button>
+          <button className="link-btn" onClick={() => setPicked(new Set())}>Clear</button>
+        </div>
+      )}
+
       <div className="admin-card flush">
         {shown.length === 0 ? (
-          <p className="muted pad">No orders here yet.</p>
+          <p className="muted pad">{orders.length === 0 ? "No orders yet. They’ll appear here as soon as a customer checks out." : "No orders match these filters."}</p>
         ) : (
-          <table className="admin-table">
-            <thead><tr><th>#</th><th>Date</th><th>Customer</th><th>Items</th><th>Status</th><th className="num">Total</th></tr></thead>
+          <table className="admin-table orders-table">
+            <thead>
+              <tr>
+                <th className="chk"><input type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(shown.map((o) => o.id)))} aria-label="Select all" /></th>
+                <th>#</th><th>Date</th><th>Customer</th><th className="hide-sm">Items</th><th>Payment</th><th>Status</th><th className="num">Total</th>
+              </tr>
+            </thead>
             <tbody>
               {shown.map((o) => (
-                <Fragment key={o.id}>
-                  <tr className="row-click" onClick={() => setOpenId(openId === o.id ? null : o.id)} aria-expanded={openId === o.id}>
-                    <td>{o.number}</td>
-                    <td>{new Date(o.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</td>
-                    <td>{o.customer_name}<br /><span className="muted small">{o.email}</span></td>
-                    <td>{o.order_items.reduce((n, i) => n + i.qty, 0)}</td>
-                    <td onClick={(e) => e.stopPropagation()}>
-                      <select className={`pill-select s-${o.status}`} value={o.status} onChange={(e) => setStatus(o, e.target.value as Status)} aria-label={`Status of order ${o.number}`}>
-                        {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                      </select>
-                    </td>
-                    <td className="num">{formatPrice(Number(o.total))}</td>
-                  </tr>
-                  {openId === o.id && (
-                    <tr className="row-detail">
-                      <td colSpan={6}>
-                        <div className="detail-grid">
-                          <div>
-                            <h3>Items</h3>
-                            <ul>{o.order_items.map((i, k) => <li key={k}>{i.qty} × {i.name} <span className="muted">@ {formatPrice(Number(i.unit_price))}</span></li>)}</ul>
-                            <p className="muted small">Subtotal {formatPrice(Number(o.subtotal))} · Shipping {Number(o.shipping) === 0 ? "free" : formatPrice(Number(o.shipping))}</p>
-                          </div>
-                          <div>
-                            <h3>Ship to</h3>
-                            <p>{o.customer_name}<br />{o.address}<br />{o.city}{o.postal_code ? `, ${o.postal_code}` : ""}<br />{o.country}</p>
-                            <p className="small"><a href={`mailto:${o.email}`}>{o.email}</a>{o.phone ? ` · ${o.phone}` : ""}</p>
-                          </div>
-                          {o.notes && <div><h3>Notes</h3><p>{o.notes}</p></div>}
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
+                <tr key={o.id} className="row-click" onClick={() => setOpenId(o.id)}>
+                  <td className="chk" onClick={(e) => e.stopPropagation()}>
+                    <input type="checkbox" checked={picked.has(o.id)} aria-label={`Select order ${o.number}`}
+                      onChange={() => setPicked((s) => { const n = new Set(s); if (n.has(o.id)) n.delete(o.id); else n.add(o.id); return n; })} />
+                  </td>
+                  <td><strong>{o.number}</strong></td>
+                  <td className="nowrap">{fmtDate(o.created_at)}</td>
+                  <td>{o.customer_name}<br /><span className="muted small">{o.city}{o.phone ? ` · ${o.phone}` : ""}</span></td>
+                  <td className="hide-sm">{itemCount(o)}</td>
+                  <td><span className={`pill p-${o.payment_status}`}>{o.payment_status}</span><br /><span className="muted small">{o.payment_method === "cod" ? "COD" : "Transfer"}</span></td>
+                  <td onClick={(e) => e.stopPropagation()}>
+                    <select className={`pill-select s-${o.status}`} value={o.status} onChange={(e) => patch(o, { status: e.target.value as Status })} aria-label={`Status of order ${o.number}`}>
+                      {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+                    </select>
+                  </td>
+                  <td className="num">{formatPrice(o.total)}</td>
+                </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
+      {more && <button className="btn btn-ghost btn-sm load-more" onClick={() => load(loaded.current + PAGE)}>Load older orders</button>}
+
+      {open && <OrderDrawer order={open} onClose={() => setOpenId(null)} onPatch={patch} onDelete={remove} onPrint={(o) => setPrinting([o])} />}
+      {printing && <PrintOrders orders={printing} settings={settings} onDone={donePrinting} />}
     </>
   );
 }

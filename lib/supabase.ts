@@ -13,5 +13,3 @@ export function supabase() {
   return client;
 }
 
-export const FREE_SHIPPING_AT = 75;
-export const SHIPPING_FEE = 8;

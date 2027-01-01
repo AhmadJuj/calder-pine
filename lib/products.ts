@@ -8,14 +8,18 @@ export type Product = {
   strap_color: string | null;
   buckle_color: string | null;
   accent_color: string | null;
+  stock?: number | null; // empty = unlimited
 };
 
 /** Shown until the Supabase table exists or if it can't be reached. */
 export const fallbackProducts: Product[] = [
-  { id: "f1", name: "Verde Gilt Buckle", subtitle: "Brushed brass · fits 1.5″ straps", price: 58, image_url: null, tag: null, strap_color: "#123c33", buckle_color: "#c9a24a", accent_color: "#f6e3a4" },
-  { id: "f2", name: "Obsidian Track Belt", subtitle: "Full-grain leather · matte black", price: 74, image_url: null, tag: null, strap_color: "#191919", buckle_color: "#3a3a3a", accent_color: "#9b9b9b" },
-  { id: "f3", name: "Tidewater Canvas", subtitle: "Woven strap · casual weekends", price: 49, image_url: null, tag: null, strap_color: "#1f5f57", buckle_color: "#a8a8a8", accent_color: "#f2f2f2" },
-  { id: "f4", name: "Saddle & Gold Set", subtitle: "Strap + buckle gift box", price: 96, image_url: null, tag: "Gift set", strap_color: "#6b3a1f", buckle_color: "#c9a24a", accent_color: "#fbe9b4" },
+  { id: "f1", name: "The Halo Belt in Onyx", subtitle: "A ring of bronze dots on a gloss black face. No holes anywhere.", price: 2499, image_url: "/products/halo-belt-onyx.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
+  { id: "f2", name: "The Meridian Belt in Storm", subtitle: "Bronze hands on a black face. The buckle people ask about.", price: 2499, image_url: "/products/meridian-belt-storm.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
+  { id: "f3", name: "The Black Pair", subtitle: "Two straps. Two buckles. Four belts.", price: 4499, image_url: "/products/black-pair.webp", tag: "Bundle", strap_color: null, buckle_color: null, accent_color: null },
+  { id: "f4", name: "Halo Buckle in Black", subtitle: "A fine border of bronze dots on gloss black.", price: 1299, image_url: "/products/halo-buckle-black.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
+  { id: "f5", name: "Meridian Buckle in Black", subtitle: "Slim bronze hands on a deep black face.", price: 1299, image_url: "/products/meridian-buckle-black.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
+  { id: "f6", name: "Onyx Stitched Strap in Black", subtitle: "The smart one: raised centre, stitched edges.", price: 1499, image_url: "/products/onyx-stitched-strap.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
+  { id: "f7", name: "Storm Grain Strap in Black", subtitle: "The rugged one: bold crinkle, no stitching.", price: 1499, image_url: "/products/storm-grain-strap.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
 ];
 
 export async function getProducts(): Promise<{ products: Product[]; source: "supabase" | "fallback" }> {
@@ -25,7 +29,7 @@ export async function getProducts(): Promise<{ products: Product[]; source: "sup
 
   try {
     const res = await fetch(
-      `${url}/rest/v1/products?select=id,name,subtitle,price,image_url,tag,strap_color,buckle_color,accent_color&active=eq.true&order=sort_order.asc,id.asc`,
+      `${url}/rest/v1/products?select=*&active=eq.true&order=sort_order.asc,id.asc`,
       { headers: { apikey: key }, next: { revalidate: 60 } } // re-reads the table at most once a minute
     );
     if (!res.ok) {
@@ -34,7 +38,10 @@ export async function getProducts(): Promise<{ products: Product[]; source: "sup
     }
     const rows = (await res.json()) as Product[];
     if (!rows.length) return { products: fallbackProducts, source: "fallback" };
-    return { products: rows.map((r) => ({ ...r, price: Number(r.price) })), source: "supabase" };
+    return {
+      products: rows.map((r) => ({ id: r.id, name: r.name, subtitle: r.subtitle, price: Number(r.price), image_url: r.image_url, tag: r.tag, strap_color: r.strap_color, buckle_color: r.buckle_color, accent_color: r.accent_color, stock: r.stock ?? null })),
+      source: "supabase",
+    };
   } catch (e) {
     console.warn("[products] Could not reach Supabase; showing fallback products.", e);
     return { products: fallbackProducts, source: "fallback" };

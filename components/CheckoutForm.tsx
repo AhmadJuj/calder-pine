@@ -4,19 +4,21 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart";
 import { BLUR_LIGHT, canOptimize } from "@/lib/images";
-import { supabase, FREE_SHIPPING_AT, SHIPPING_FEE } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
+import { useSettings } from "@/components/settings";
+import { whatsappLink } from "@/lib/settings";
 import { formatPrice } from "@/lib/format";
 
-type Placed = { number: number; total: number; email: string };
+type Placed = { number: number; total: number; email: string; method: "cod" | "transfer" };
 
-const FIELDS: { name: string; label: string; type?: string; autoComplete: string; required?: boolean; wide?: boolean }[] = [
+const FIELDS: { name: string; label: string; type?: string; autoComplete: string; required?: boolean; wide?: boolean; value?: string }[] = [
   { name: "name", label: "Full name", autoComplete: "name", required: true, wide: true },
   { name: "email", label: "Email", type: "email", autoComplete: "email", required: true },
-  { name: "phone", label: "Phone (optional)", type: "tel", autoComplete: "tel" },
+  { name: "phone", label: "Phone / WhatsApp", type: "tel", autoComplete: "tel", required: true },
   { name: "address", label: "Street address", autoComplete: "street-address", required: true, wide: true },
   { name: "city", label: "City", autoComplete: "address-level2", required: true },
   { name: "postal_code", label: "Postal code", autoComplete: "postal-code" },
-  { name: "country", label: "Country", autoComplete: "country-name", required: true, wide: true },
+  { name: "country", label: "Country", autoComplete: "country-name", required: true, wide: true, value: "Pakistan" },
 ];
 
 export default function CheckoutForm() {
@@ -25,7 +27,13 @@ export default function CheckoutForm() {
   const [error, setError] = useState<string | null>(null);
   const [placed, setPlaced] = useState<Placed | null>(null);
 
-  const shipping = subtotal >= FREE_SHIPPING_AT || subtotal === 0 ? 0 : SHIPPING_FEE;
+  const settings = useSettings();
+  const methods = [
+    settings.cod_enabled && { id: "cod" as const, label: "Cash on delivery", hint: "Pay the rider when your order arrives." },
+    settings.transfer_enabled && { id: "transfer" as const, label: "Bank / JazzCash / Easypaisa transfer", hint: "We'll show the account details after you place the order." },
+  ].filter(Boolean) as { id: "cod" | "transfer"; label: string; hint: string }[];
+  const [method, setMethod] = useState<"cod" | "transfer">(methods[0]?.id ?? "cod");
+  const shipping = subtotal >= settings.free_shipping_at || subtotal === 0 ? 0 : settings.shipping_fee;
   const total = subtotal + shipping;
   const hasDemoItems = items.some((i) => typeof i.id !== "number");
 
@@ -44,7 +52,7 @@ export default function CheckoutForm() {
       return;
     }
     const r = res as { number: number; total: number };
-    setPlaced({ number: r.number, total: Number(r.total), email: data.email });
+    setPlaced({ number: r.number, total: Number(r.total), email: data.email, method: data.payment_method === "transfer" ? "transfer" : "cod" });
     clear();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -55,8 +63,20 @@ export default function CheckoutForm() {
         <div className="done-mark" aria-hidden="true">✓</div>
         <p className="eyebrow gold">Order #{placed.number}</p>
         <h1>Thank you — your order is in.</h1>
-        <p className="lede">We&rsquo;ve recorded your order for {formatPrice(placed.total)}. We&rsquo;ll be in touch at <strong>{placed.email}</strong> about payment and delivery.</p>
-        <Link href="/" className="btn btn-gold">Back to the shop</Link>
+        {placed.method === "cod" ? (
+          <p className="lede">Your total is <strong>{formatPrice(placed.total)}</strong>, paid in cash on delivery. We&rsquo;ll call or WhatsApp you to confirm, and email updates to <strong>{placed.email}</strong>.</p>
+        ) : (
+          <>
+            <p className="lede">Please send <strong>{formatPrice(placed.total)}</strong> and include order <strong>#{placed.number}</strong> as the reference. We ship as soon as the payment arrives.</p>
+            <p className="pay-details">{settings.transfer_details}</p>
+          </>
+        )}
+        <div className="done-actions">
+          {whatsappLink(settings.whatsapp) && (
+            <a className="btn btn-ghost" href={whatsappLink(settings.whatsapp, `Hi, I just placed order #${placed.number} (${formatPrice(placed.total)}).`)!} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+          )}
+          <Link href="/" className="btn btn-gold">Back to the shop</Link>
+        </div>
       </section>
     );
   }
@@ -80,7 +100,7 @@ export default function CheckoutForm() {
           {FIELDS.map((f) => (
             <label key={f.name} className={`field ${f.wide ? "wide" : ""}`}>
               <span>{f.label}</span>
-              <input name={f.name} type={f.type ?? "text"} autoComplete={f.autoComplete} required={f.required} maxLength={f.name === "address" ? 300 : 120} />
+              <input name={f.name} type={f.type ?? "text"} autoComplete={f.autoComplete} required={f.required} defaultValue={f.value} maxLength={f.name === "address" ? 300 : 120} />
             </label>
           ))}
           <label className="field wide">
@@ -88,7 +108,15 @@ export default function CheckoutForm() {
             <textarea name="notes" rows={3} maxLength={500} placeholder="Gift message, delivery instructions…" />
           </label>
         </div>
-        <p className="pay-note">No payment is taken online yet. Placing the order reserves your items, and we&rsquo;ll email you to arrange payment and delivery.</p>
+        <fieldset className="pay-methods">
+          <legend>Payment</legend>
+          {methods.map((m) => (
+            <label key={m.id} className={`pay-option ${method === m.id ? "is-on" : ""}`}>
+              <input type="radio" name="payment_method" value={m.id} checked={method === m.id} onChange={() => setMethod(m.id)} />
+              <span><strong>{m.label}</strong><em>{m.hint}</em></span>
+            </label>
+          ))}
+        </fieldset>
         {error && <p className="form-error" role="alert">{error}</p>}
         {hasDemoItems && <p className="form-error" role="alert">Your cart has sample items from an older version of the shop. Remove them and add products again.</p>}
         <button type="submit" className="btn btn-gold btn-shine btn-block" disabled={busy || hasDemoItems}>

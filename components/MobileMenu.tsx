@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useSettings } from "@/components/settings";
 
 const links = [
   { href: "#shop", label: "Shop" },
@@ -11,6 +12,7 @@ const links = [
 
 /** Hamburger (phones only): morphs into an X and opens a marble drawer with staggered links. */
 export default function MobileMenu() {
+  const { announcement } = useSettings();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -42,7 +44,7 @@ export default function MobileMenu() {
             </a>
           ))}
         </nav>
-        <p className="drawer-note">Free shipping over $75 · 60-night fit guarantee</p>
+        <p className="drawer-note">{announcement}</p>
       </div>,
       // Rendered on <body>: the header's backdrop blur would otherwise trap a fixed overlay inside the bar
       document.body

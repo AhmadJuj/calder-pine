@@ -1,4 +1,4 @@
-# Calder & Pine
+# Emerald Belts
 
 Next.js storefront for holeless track belts, styled in emerald marble with gold veins.
 
