@@ -25,6 +25,7 @@ export default function OrderDrawer({
   const [tracking, setTracking] = useState(order.tracking_number ?? "");
   const [note, setNote] = useState(order.admin_note ?? "");
   const [saved, setSaved] = useState<string | null>(null);
+  const [tick, setTick] = useState(0); // bumps after each save so History reloads once the change is stored
 
   useEffect(() => {
     setCourier(order.courier ?? "");
@@ -37,7 +38,7 @@ export default function OrderDrawer({
     supabase().from("order_events").select("id, created_at, actor, message").eq("order_id", order.id).order("created_at", { ascending: false })
       .then(({ data }) => live && setEvents((data as OrderEvent[]) ?? []));
     return () => { live = false; };
-  }, [order.id, order.status, order.payment_status, order.tracking_number, order.courier]);
+  }, [order.id, tick]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -46,7 +47,9 @@ export default function OrderDrawer({
   }, [onClose]);
 
   const flash = (m: string) => { setSaved(m); setTimeout(() => setSaved(null), 2000); };
-  async function save(patch: Patch, msg: string) { if (await onPatch(order, patch)) flash(msg); }
+  async function save(patch: Patch, msg: string) {
+    if (await onPatch(order, patch)) { flash(msg); setTick((t) => t + 1); }
+  }
 
   const wa = whatsappLink(order.phone, `Assalam o Alaikum ${order.customer_name.split(" ")[0]}, this is about your order #${order.number} (${formatPrice(order.total)}).`);
   const fullAddress = `${order.customer_name}\n${order.address}\n${order.city}${order.postal_code ? ` ${order.postal_code}` : ""}, ${order.country}\n${order.phone ?? ""}`;
