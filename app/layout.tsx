@@ -24,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${cinzel.variable} ${outfit.variable} ${assistant.variable}`}>
       <head>
-        {/* Start fetching the hero marble as early as possible */}
+        {/* Start fetching the marble as early as possible */}
         <link rel="preload" as="image" href="/marble-1920.webp" media="(min-width: 961px)" fetchPriority="high" />
         <link rel="preload" as="image" href="/marble-960.webp" media="(max-width: 960px)" fetchPriority="high" />
       </head>

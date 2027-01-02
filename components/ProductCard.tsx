@@ -8,7 +8,7 @@ import { formatPrice } from "@/lib/format";
 import { BLUR_LIGHT, canOptimize } from "@/lib/images";
 import type { Product } from "@/lib/products";
 
-const SIZES = "(max-width: 520px) 92vw, (max-width: 1000px) 46vw, 300px";
+const SIZES = "(max-width: 520px) 92vw, (max-width: 1000px) 46vw, 400px";
 
 /** One product in the shop. With hoverImage (buckles), pointing at the photo shows the buckle on a belt. */
 export default function ProductCard({ p, delay = 0, hoverImage = null }: { p: Product; delay?: number; hoverImage?: string | null }) {

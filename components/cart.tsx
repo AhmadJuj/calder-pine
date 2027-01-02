@@ -80,6 +80,7 @@ export function CartButton() {
   return (
     <button type="button" className="cart-link icon-btn" aria-label={`Open cart, ${count} item${count === 1 ? "" : "s"}`} onClick={() => setOpen(true)}>
       <Icon name="bag" />
+      <span className="cart-label">Cart</span>
       {count > 0 && <span key={count} className="cart-badge">{count}</span>}
     </button>
   );

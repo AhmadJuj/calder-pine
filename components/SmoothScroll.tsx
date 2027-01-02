@@ -13,7 +13,7 @@ export default function SmoothScroll() {
     const lenis = new Lenis({
       lerp: 0.1,
       smoothWheel: true,
-      anchors: { offset: -72 }, // land in-page links just below the sticky header
+      anchors: true, // landing spots below the floating header come from scroll-margin-top in the styles
       prevent: (node) => !!node.closest(".cart-panel, .drawer, .admin-scroll"),
     });
 
