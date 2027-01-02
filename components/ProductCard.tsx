@@ -10,15 +10,15 @@ import type { Product } from "@/lib/products";
 
 const SIZES = "(max-width: 520px) 92vw, (max-width: 1000px) 46vw, 400px";
 
-/** One product in the shop. With hoverImage (buckles), pointing at the photo shows the buckle on a belt. */
-export default function ProductCard({ p, delay = 0, hoverImage = null }: { p: Product; delay?: number; hoverImage?: string | null }) {
+/** One product in the shop. With hoverImage, pointing at the photo shows a second one (buckle on a belt, strap grain). */
+export default function ProductCard({ p, delay = 0, hoverImage = null, hoverLabels }: { p: Product; delay?: number; hoverImage?: string | null; hoverLabels?: [string, string] }) {
   const soldOut = isSoldOut(p);
   return (
     <article className={`card ${soldOut ? "is-sold-out" : ""}`} data-reveal style={{ "--d": `${delay * 90}ms` } as React.CSSProperties}>
       <div className={`card-media ${p.image_url ? "has-photo" : ""}`}>
         {soldOut ? <span className="tag">Sold out</span> : p.tag && <span className="tag">{p.tag}</span>}
         {p.image_url && hoverImage ? (
-          <BuckleMedia name={p.name} href={productHref(p)} image={p.image_url} onBelt={hoverImage} sizes={SIZES} />
+          <BuckleMedia name={p.name} href={productHref(p)} image={p.image_url} onBelt={hoverImage} sizes={SIZES} labels={hoverLabels} />
         ) : (
           <Link href={productHref(p)} className="card-link" aria-label={p.name}>
             {p.image_url ? (

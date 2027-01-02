@@ -108,7 +108,7 @@ export default function BeltBuilder({ data, children }: { data: BuilderData; chi
             <div className="b-options">
               {data.straps.map((s) => (
                 <button key={s.key} type="button" className={`b-option ${strapKey === s.key ? "is-on" : ""}`} aria-pressed={strapKey === s.key} onClick={() => pickStrap(s.key)}>
-                  <Image src={s.image} alt="" width={280} height={210} sizes="(max-width: 900px) 44vw, 240px" quality={75} />
+                  <Image src={s.thumb ?? s.image} alt="" width={280} height={210} sizes="(max-width: 900px) 44vw, 240px" quality={75} />
                   <strong>{s.name}</strong><span>{s.note}</span>
                 </button>
               ))}

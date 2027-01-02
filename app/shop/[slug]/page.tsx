@@ -8,7 +8,7 @@ import Motion from "@/components/Motion";
 import ProductGallery from "@/components/ProductGallery";
 import SimpleHeader from "@/components/SimpleHeader";
 import { AddToCart } from "@/components/cart";
-import { getBuilder, isSoldOut, onBelt, slugOf } from "@/lib/catalog";
+import { getBuilder, isSoldOut, onBelt, slugOf, strapPhotos } from "@/lib/catalog";
 import { getProducts, formatPrice } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
 
@@ -35,6 +35,7 @@ export default async function ProductPage({ params }: Props) {
   if (!p) notFound();
   const builder = getBuilder(products);
   const worn = onBelt(p, builder);
+  const detail = strapPhotos(p, builder);
   const combo = Object.values(builder.combos).find((c) => c.product?.id === p.id);
   return (
     <>
@@ -42,7 +43,7 @@ export default async function ProductPage({ params }: Props) {
       <SimpleHeader />
       <main className="inner">
         <div className="b-grid p-grid">
-          {p.image_url ? <ProductGallery shots={[{ image: p.image_url, label: combo ? "Full belt" : p.name }, ...(combo ? [{ image: combo.closeup, label: "Buckle close-up" }] : []), ...worn]} /> : (
+          {p.image_url ? <ProductGallery shots={[...(detail.length ? detail : [{ image: p.image_url, label: combo ? "Full belt" : p.name }]), ...(combo ? [{ image: combo.closeup, label: "Buckle close-up" }] : []), ...worn]} /> : (
             <div className="b-stage"><BeltArt id={String(p.id)} strap={p.strap_color ?? "#123c33"} buckle={p.buckle_color ?? "#c9a24a"} accent={p.accent_color ?? "#f6e3a4"} /></div>
           )}
           <div className="b-panel">

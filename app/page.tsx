@@ -10,7 +10,7 @@ import HeroBelt from "@/components/HeroBelt";
 import Logo from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
 import ProductCard from "@/components/ProductCard";
-import { buckleHoverImage, getBuilder, isSoldOut, kindOf, productHref } from "@/lib/catalog";
+import { buckleHoverImage, getBuilder, isSoldOut, kindOf, productHref, strapHoverImage } from "@/lib/catalog";
 import { BLUR, canOptimize } from "@/lib/images";
 
 const STORY_PHOTO = "/founder.webp"; // the founder on graduation day
@@ -175,7 +175,7 @@ export default async function Home() {
               <h2>Straps</h2>
             </div>
             <div className="grid grid-2">
-              {straps.map((p, i) => <ProductCard key={p.id} p={p} delay={i} />)}
+              {straps.map((p, i) => <ProductCard key={p.id} p={p} delay={i} hoverImage={strapHoverImage(p, builder)} hoverLabels={["See the grain", "Show full strap"]} />)}
             </div>
           </div>
         </div>

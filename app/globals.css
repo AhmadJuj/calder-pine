@@ -1114,3 +1114,9 @@ html.menu-open .header { background: none; border-color: transparent; box-shadow
 @media (max-width: 360px) { .header .logo { font-size: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .hero.marble::before { animation: none; } }
 @media print { html { background: #fff; } body::before { display: none; } }
+
+/* Strap pages have six photos: three across on phones */
+@media (max-width: 520px) {
+  .p-thumbs:has(button:nth-child(5)) { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+  .p-thumbs:has(button:nth-child(5)) button { width: auto; min-width: 0; font-size: .86rem; }
+}

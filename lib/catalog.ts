@@ -3,7 +3,7 @@ import type { Product } from "@/lib/products";
 export type Kind = "belt" | "buckle" | "strap";
 export type StrapKey = "onyx" | "storm";
 export type BuckleKey = "halo" | "meridian";
-export type Part<K extends string> = { key: K; name: string; note: string; image: string; product: Product | null };
+export type Part<K extends string> = { key: K; name: string; note: string; image: string; product: Product | null; thumb?: string };
 export type Combo = { key: string; image: string; closeup: string; product: Product | null };
 export type BuilderData = { straps: Part<StrapKey>[]; buckles: Part<BuckleKey>[]; combos: Record<string, Combo>; pair: Product | null };
 
@@ -39,7 +39,7 @@ export function getBuilder(products: Product[]): BuilderData {
     combos[key] = { key, image: `/builder/${key}.webp`, closeup: `/closeups/${key}.webp`, product: find(new RegExp(`\\b${b.key} belt in ${s.key}\\b`, "i")) };
   }
   return {
-    straps: STRAPS.map((s) => ({ key: s.key, name: s.name, note: s.note, image: `/builder/strap-${s.key}.webp`, product: find(s.find) })),
+    straps: STRAPS.map((s) => ({ key: s.key, name: s.name, note: s.note, image: `/builder/strap-${s.key}.webp`, thumb: `/straps/${s.key}-tip.webp`, product: find(s.find) })),
     buckles: BUCKLES.map((b) => ({ key: b.key, name: b.name, note: b.note, image: b.image, product: find(b.find) })),
     combos,
     pair: find(/\bblack pair\b/i),
@@ -53,6 +53,18 @@ export function onBelt(p: Product, b: BuilderData): { image: string; label: stri
   const strap = b.straps.find((x) => x.product?.id === p.id);
   if (strap) return b.buckles.map((k) => ({ image: b.combos[comboKey(k.key, strap.key)].closeup, label: `With the ${k.name} buckle`, href: `/build?buckle=${k.key}&strap=${strap.key}` }));
   return [];
+}
+
+/** Detail photos for a strap page: the whole strap, its tip, the grain and the track on the back. */
+export function strapPhotos(p: Product, b: BuilderData): { image: string; label: string }[] {
+  const strap = b.straps.find((x) => x.product?.id === p.id);
+  return strap ? [["coil", "Full strap"], ["tip", strap.key === "onyx" ? "Tip and stitching" : "Tip and edge"], ["grain", "Grain close-up"], ["back", "Track on the back"]].map(([k, label]) => ({ image: `/straps/${strap.key}-${k}.webp`, label })) : [];
+}
+
+/** The grain close-up shown when a shopper hovers a strap card. */
+export function strapHoverImage(p: Product, b: BuilderData): string | null {
+  const strap = b.straps.find((x) => x.product?.id === p.id);
+  return strap ? `/straps/${strap.key}-grain.webp` : null;
 }
 
 /** The front-on close-up shown when a shopper hovers a buckle card. */
