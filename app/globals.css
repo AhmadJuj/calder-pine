@@ -1011,7 +1011,7 @@ body::before {
   box-shadow: 0 10px 34px rgba(0, 0, 0, .28);
 }
 html.scrolled .header { background: linear-gradient(100deg, rgba(8, 44, 33, .94), rgba(12, 52, 41, .92)); }
-.header:has(+ .hero) { margin-bottom: calc(-1 * var(--bar) - 12px); }
+html .header.header:has(+ .hero) { margin-bottom: calc(-1 * var(--bar) - 12px); }
 .header-line { display: none; }
 .nav-left a, .back-link { color: var(--ink); }
 .nav-left a:hover, .back-link:hover { color: var(--accent); }
@@ -1105,7 +1105,7 @@ html.menu-open .header { background: none; border-color: transparent; box-shadow
   :root { --bar: 60px; }
   .cart-label { display: none; }
   .header, html.scrolled .header { top: 8px; margin: 8px .7rem 0; padding: .4rem .8rem; }
-  .header:has(+ .hero) { margin-bottom: calc(-1 * var(--bar) - 8px); }
+  html .header.header:has(+ .hero) { margin-bottom: calc(-1 * var(--bar) - 8px); }
   .hero { min-height: auto; padding-top: calc(var(--bar) + 3rem); }
   .trust { margin: 1.2rem 1.2rem 0; padding: 1.2rem 1rem; }
   section[id] { scroll-margin-top: 24px; }
