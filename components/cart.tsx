@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export type CartItem = { id: number | string; name: string; price: number; image: string | null; qty: number };
@@ -78,11 +79,7 @@ export function CartButton() {
   const { count, setOpen } = useCart();
   return (
     <button type="button" className="cart-link icon-btn" aria-label={`Open cart, ${count} item${count === 1 ? "" : "s"}`} onClick={() => setOpen(true)}>
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M2.5 4h2.3l2.6 11.200h10.800L20.500 7.500H5.700" />
-        <circle cx="8.800" cy="19.200" r="1.500" />
-        <circle cx="16.800" cy="19.200" r="1.500" />
-      </svg>
+      <Icon name="bag" />
       {count > 0 && <span key={count} className="cart-badge">{count}</span>}
     </button>
   );
@@ -103,7 +100,7 @@ export function AddToCart({ product, className = "btn btn-ghost btn-sm" }: { pro
         setTimeout(() => setAdded(false), 1500);
       }}
     >
-      {added ? "Added ✓" : "Add to cart"}
+      {added ? <>Added <Icon name="check" size={18} /></> : "Add to cart"}
     </button>
   );
 }

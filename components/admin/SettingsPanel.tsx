@@ -101,7 +101,7 @@ export default function SettingsPanel({ session }: { session: Session }) {
           <label className="field"><span>Phone</span><input value={s.contact_phone ?? ""} onChange={(e) => set("contact_phone", e.target.value)} maxLength={30} /></label>
           <label className="field wide"><span>Email</span><input type="email" value={s.contact_email ?? ""} onChange={(e) => set("contact_email", e.target.value)} maxLength={120} /></label>
         </div>
-        <div className="modal-actions"><button className="btn btn-gold" disabled={busy}>{busy ? "Saving…" : "Save settings"}</button></div>
+        <div className="modal-actions"><button className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save settings"}</button></div>
       </form>
 
       <div className="admin-card">

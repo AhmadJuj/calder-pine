@@ -1,4 +1,5 @@
 "use client";
+import Icon from "@/components/Icon";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -93,7 +94,7 @@ export default function CheckoutForm() {
   if (placed) {
     return (
       <section className="checkout-done">
-        <div className="done-mark" aria-hidden="true">✓</div>
+        <div className="done-mark" aria-hidden="true"><Icon name="check" size={34} /></div>
         <p className="eyebrow gold">Order #{placed.number}</p>
         <h1>Thank you — your order is in.</h1>
         {placed.method === "cod" ? (
@@ -122,7 +123,7 @@ export default function CheckoutForm() {
         <h1>Your cart is empty</h1>
         <p className="lede">Add a belt or buckle, then come back here to check out.</p>
         {pending && <button type="button" className="btn btn-outline" onClick={() => setPlaced(pending)}>Pay or upload receipt for order #{pending.number}</button>}
-        <Link href="/#shop" className="btn btn-gold">Shop belts</Link>
+        <Link href="/#shop" className="btn btn-primary">Shop belts</Link>
       </section>
     );
   }
@@ -156,7 +157,7 @@ export default function CheckoutForm() {
         </fieldset>
         {error && <p className="form-error" role="alert">{error}</p>}
         {hasDemoItems && <p className="form-error" role="alert">Your cart has sample items from an older version of the shop. Remove them and add products again.</p>}
-        <button type="submit" className="btn btn-gold btn-shine btn-block" disabled={busy || hasDemoItems}>
+        <button type="submit" className="btn btn-primary btn-block" disabled={busy || hasDemoItems}>
           {busy ? "Placing order…" : `Place order · ${formatPrice(total)}`}
         </button>
       </form>

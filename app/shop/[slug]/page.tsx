@@ -42,15 +42,15 @@ export default async function ProductPage({ params }: Props) {
       <SimpleHeader />
       <main className="inner">
         <div className="b-grid p-grid">
-          {p.image_url ? <ProductGallery shots={[{ image: p.image_url, label: p.name }, ...worn]} /> : (
+          {p.image_url ? <ProductGallery shots={[{ image: p.image_url, label: combo ? "Full belt" : p.name }, ...(combo ? [{ image: combo.closeup, label: "Buckle close-up" }] : []), ...worn]} /> : (
             <div className="b-stage"><BeltArt id={String(p.id)} strap={p.strap_color ?? "#123c33"} buckle={p.buckle_color ?? "#c9a24a"} accent={p.accent_color ?? "#f6e3a4"} /></div>
           )}
           <div className="b-panel">
             <h1>{p.name}</h1>
             {p.subtitle && <p className="muted">{p.subtitle}</p>}
             <p className="b-price"><strong>{formatPrice(p.price)}</strong></p>
-            {isSoldOut(p) ? <button type="button" className="btn btn-gold btn-block" disabled>Sold out</button> : (
-              <div className="b-buy"><AddToCart product={{ id: p.id, name: p.name, price: p.price, image: p.image_url }} className="btn btn-gold btn-shine btn-block" /></div>
+            {isSoldOut(p) ? <button type="button" className="btn btn-primary btn-block" disabled>Sold out</button> : (
+              <div className="b-buy"><AddToCart product={{ id: p.id, name: p.name, price: p.price, image: p.image_url }} className="btn btn-primary btn-block" /></div>
             )}
             {worn.length > 0 && <p className="b-pair">Need the rest of the belt? <Link href={worn[0].href}>Create a complete belt</Link> with it.</p>}
             {combo && <p className="b-pair">Want a different strap or buckle? <Link href="/build">Create your own belt</Link>.</p>}

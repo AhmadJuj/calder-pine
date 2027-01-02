@@ -84,10 +84,10 @@ export default function OrderDrawer({
         </div>
 
         <div className="od-quick">
-          {order.status === "new" && <button className="btn btn-gold btn-sm" onClick={() => save({ status: "confirmed" }, "Order confirmed")}>Confirm order</button>}
-          {order.status === "confirmed" && <button className="btn btn-gold btn-sm" onClick={() => save({ status: "shipped" }, "Marked as shipped")}>Mark shipped</button>}
+          {order.status === "new" && <button className="btn btn-primary btn-sm" onClick={() => save({ status: "confirmed" }, "Order confirmed")}>Confirm order</button>}
+          {order.status === "confirmed" && <button className="btn btn-primary btn-sm" onClick={() => save({ status: "shipped" }, "Marked as shipped")}>Mark shipped</button>}
           {order.status === "shipped" && (
-            <button className="btn btn-gold btn-sm" onClick={() => save(order.payment_method === "cod" ? { status: "delivered", payment_status: "paid" } : { status: "delivered" }, "Marked as delivered")}>
+            <button className="btn btn-primary btn-sm" onClick={() => save(order.payment_method === "cod" ? { status: "delivered", payment_status: "paid" } : { status: "delivered" }, "Marked as delivered")}>
               Mark delivered{order.payment_method === "cod" ? " & paid" : ""}
             </button>
           )}

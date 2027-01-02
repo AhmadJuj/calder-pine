@@ -5,6 +5,7 @@ import FitComparison from "@/components/FitComparison";
 import Motion from "@/components/Motion";
 import Footer from "@/components/Footer";
 import Gallery from "@/components/Gallery";
+import Icon, { type IconName } from "@/components/Icon";
 import HeroBelt from "@/components/HeroBelt";
 import Logo from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
@@ -23,7 +24,6 @@ export const revalidate = 60;
 // Switches for the pre-launch page
 const COMING_SOON = true; // preorder banner; also replaces the top bar text from the admin settings
 const SHOW_REVIEWS = false;
-const SHOW_RATING = false;
 const SHOW_GALLERY = false; // its stock photos show ordinary belts with holes
 
 const steps = [
@@ -39,7 +39,12 @@ const reviews = [
   { q: "The good thing about them is that you can use them as formal belts as well. Highly recommended.", a: "Arsal Amin" },
 ];
 
-const trustItems = [...(SHOW_RATING ? ["★★★★★ 4.9 average rating"] : []), "Full-grain leather", "Lifetime buckle warranty", "Free exchanges", "60-night fit guarantee"];
+const promises: { icon: IconName; text: string }[] = [
+  { icon: "ruler", text: "No holes, exact fit" },
+  { icon: "shield", text: "Lifetime buckle warranty" },
+  { icon: "swap", text: "Free exchanges" },
+  { icon: "done", text: "60-night fit guarantee" },
+];
 
 const d = (i: number) => ({ "--d": `${i * 90}ms` }) as React.CSSProperties;
 
@@ -89,7 +94,7 @@ export default async function Home() {
           </h1>
           <p className="lede intro" style={d(5)}>A hidden track replaces the holes, so you can adjust in quarter-inch steps. Swap the buckle or strap whenever you like.</p>
           <div className="hero-ctas intro" style={d(6)}>
-            <Link href="/build" className="btn btn-gold btn-shine">Create your belt</Link>
+            <Link href="/build" className="btn btn-primary">Create your belt</Link>
             <a href="#shop" className="btn btn-outline">Shop belts</a>
           </div>
         </div>
@@ -97,20 +102,11 @@ export default async function Home() {
           <HeroBelt />
         </div>
         <a href="#shop" className="scroll-cue" aria-label="Scroll to shop"><span /></a>
-        <div className="sparks" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
       </section>
 
-      <section className="trust" aria-label="Why Emerald Belts">
-        <div className="marquee">
-          {[0, 1].map((k) => (
-            <div className="marquee-track" key={k} aria-hidden={k === 1}>
-              {trustItems.map((t) => (
-                <span key={t}>{t}<i>◆</i></span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
+      <ul className="trust" aria-label="Why Emerald Belts">
+        {promises.map((t) => <li key={t.text}><Icon name={t.icon} size={26} />{t.text}</li>)}
+      </ul>
 
       {/* COMING SOON */}
       {COMING_SOON && (
@@ -118,7 +114,7 @@ export default async function Home() {
           <div data-reveal>
             <h2 id="preorder-title">Coming soon</h2>
             <p>Preorders on Instagram. Message us at <strong>@emerald_belts</strong> to reserve yours.</p>
-            <a href={INSTAGRAM_URL} className="btn btn-gold btn-shine" target="_blank" rel="noopener noreferrer">Preorder on Instagram</a>
+            <a href={INSTAGRAM_URL} className="btn btn-primary" target="_blank" rel="noopener noreferrer">Preorder on Instagram</a>
           </div>
         </section>
       )}
@@ -134,7 +130,7 @@ export default async function Home() {
             <p>Choose your strap and buckle, and see the finished belt before you order.</p>
             <div className="way-foot">
               {fromPrice != null && <p className="price">From {formatPrice(fromPrice)}</p>}
-              <Link href="/build" className="btn btn-gold btn-shine">Create my belt</Link>
+              <Link href="/build" className="btn btn-primary">Create my belt</Link>
             </div>
           </div>
         </article>
@@ -171,7 +167,7 @@ export default async function Home() {
               <h2>Buckles</h2>
             </div>
             <div className="grid grid-2">
-              {buckles.map((p, i) => <ProductCard key={p.id} p={p} delay={i} hoverImage={buckleHoverImage(p, products, builder)} />)}
+              {buckles.map((p, i) => <ProductCard key={p.id} p={p} delay={i} hoverImage={buckleHoverImage(p, builder)} />)}
             </div>
           </div>
           <div id="straps" className="shop-group">

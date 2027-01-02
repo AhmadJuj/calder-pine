@@ -97,7 +97,7 @@ export default function ProductsPanel({ session }: { session: Session }) {
     <>
       <div className="card-row">
         <h1 className="admin-title">Products</h1>
-        <button className="btn btn-gold btn-sm" onClick={() => setDraft({ ...EMPTY, sort_order: (rows.at(-1)?.sort_order ?? 0) + 1 })}>+ Add product</button>
+        <button className="btn btn-primary btn-sm" onClick={() => setDraft({ ...EMPTY, sort_order: (rows.at(-1)?.sort_order ?? 0) + 1 })}>+ Add product</button>
       </div>
       {note && <p className="form-info">{note}</p>}
       {err && !draft && <p className="form-error">{err}</p>}
@@ -164,7 +164,7 @@ export default function ProductsPanel({ session }: { session: Session }) {
             {err && <p className="form-error">{err}</p>}
             <div className="modal-actions">
               <button type="button" className="btn btn-ghost" onClick={() => setDraft(null)} disabled={busy}>Cancel</button>
-              <button className="btn btn-gold" disabled={busy}>{busy ? "Saving…" : "Save product"}</button>
+              <button className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save product"}</button>
             </div>
           </form>
         </div>

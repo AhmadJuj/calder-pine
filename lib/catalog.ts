@@ -4,7 +4,7 @@ export type Kind = "belt" | "buckle" | "strap";
 export type StrapKey = "onyx" | "storm";
 export type BuckleKey = "halo" | "meridian";
 export type Part<K extends string> = { key: K; name: string; note: string; image: string; product: Product | null };
-export type Combo = { key: string; image: string; product: Product | null };
+export type Combo = { key: string; image: string; closeup: string; product: Product | null };
 export type BuilderData = { straps: Part<StrapKey>[]; buckles: Part<BuckleKey>[]; combos: Record<string, Combo>; pair: Product | null };
 
 /** Products are grouped by name, so new ones added in the admin panel land in the right section. */
@@ -36,7 +36,7 @@ export function getBuilder(products: Product[]): BuilderData {
   const combos: Record<string, Combo> = {};
   for (const b of BUCKLES) for (const s of STRAPS) {
     const key = comboKey(b.key, s.key);
-    combos[key] = { key, image: `/builder/${key}.webp`, product: find(new RegExp(`\\b${b.key} belt in ${s.key}\\b`, "i")) };
+    combos[key] = { key, image: `/builder/${key}.webp`, closeup: `/closeups/${key}.webp`, product: find(new RegExp(`\\b${b.key} belt in ${s.key}\\b`, "i")) };
   }
   return {
     straps: STRAPS.map((s) => ({ key: s.key, name: s.name, note: s.note, image: `/builder/strap-${s.key}.webp`, product: find(s.find) })),
@@ -49,16 +49,16 @@ export function getBuilder(products: Product[]): BuilderData {
 /** For a strap or buckle: what it looks like on finished belts. Empty for everything else. */
 export function onBelt(p: Product, b: BuilderData): { image: string; label: string; href: string }[] {
   const buckle = b.buckles.find((x) => x.product?.id === p.id);
-  if (buckle) return b.straps.map((s) => ({ image: b.combos[comboKey(buckle.key, s.key)].image, label: `On the ${s.name} strap`, href: `/build?buckle=${buckle.key}&strap=${s.key}` }));
+  if (buckle) return b.straps.map((s) => ({ image: b.combos[comboKey(buckle.key, s.key)].closeup, label: `On the ${s.name} strap`, href: `/build?buckle=${buckle.key}&strap=${s.key}` }));
   const strap = b.straps.find((x) => x.product?.id === p.id);
-  if (strap) return b.buckles.map((k) => ({ image: b.combos[comboKey(k.key, strap.key)].image, label: `With the ${k.name} buckle`, href: `/build?buckle=${k.key}&strap=${strap.key}` }));
+  if (strap) return b.buckles.map((k) => ({ image: b.combos[comboKey(k.key, strap.key)].closeup, label: `With the ${k.name} buckle`, href: `/build?buckle=${k.key}&strap=${strap.key}` }));
   return [];
 }
 
-/** The square photo shown when a shopper hovers a buckle card. */
-export function buckleHoverImage(p: Product, products: Product[], b: BuilderData): string | null {
+/** The front-on close-up shown when a shopper hovers a buckle card. */
+export function buckleHoverImage(p: Product, b: BuilderData): string | null {
   const buckle = b.buckles.find((x) => x.product?.id === p.id);
   if (!buckle) return null;
   const strap = buckle.key === "halo" ? "onyx" : "storm";
-  return b.combos[comboKey(buckle.key, strap)].product?.image_url ?? `/products/${buckle.key}-belt-${strap}.webp`;
+  return b.combos[comboKey(buckle.key, strap)].closeup;
 }

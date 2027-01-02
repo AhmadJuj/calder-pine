@@ -52,7 +52,7 @@ export default function ReceiptUpload({ orderId, onSent }: { orderId: string; on
         <em>JPG, PNG, WebP or PDF, up to {MAX_MB} MB</em>
       </label>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button type="button" className="btn btn-gold btn-block" disabled={!file || busy} onClick={send}>{busy ? "Uploading…" : "Send receipt"}</button>
+      <button type="button" className="btn btn-primary btn-block" disabled={!file || busy} onClick={send}>{busy ? "Uploading…" : "Send receipt"}</button>
     </div>
   );
 }

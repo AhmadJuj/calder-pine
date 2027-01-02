@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import Icon from "@/components/Icon";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/components/cart";
@@ -33,7 +34,7 @@ export default function CartDrawer() {
         <header className="cart-head">
           <h2>Your cart <span>({count})</span></h2>
           <button type="button" className="icon-btn" aria-label="Close cart" onClick={() => setOpen(false)}>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <Icon name="close" />
           </button>
         </header>
 
@@ -45,7 +46,7 @@ export default function CartDrawer() {
         {items.length === 0 ? (
           <div className="cart-empty">
             <p>Your cart is empty.</p>
-            <button type="button" className="btn btn-gold" onClick={() => { setOpen(false); const shop = document.querySelector("#shop"); if (shop) shop.scrollIntoView({ behavior: "smooth" }); else router.push("/#shop"); }}>
+            <button type="button" className="btn btn-primary" onClick={() => { setOpen(false); const shop = document.querySelector("#shop"); if (shop) shop.scrollIntoView({ behavior: "smooth" }); else router.push("/#shop"); }}>
               Shop belts
             </button>
           </div>
@@ -57,16 +58,16 @@ export default function CartDrawer() {
                   {i.image ? (
                     <Image src={i.image} alt="" width={76} height={76} loading="eager" placeholder="blur" blurDataURL={BLUR_LIGHT} unoptimized={!canOptimize(i.image)} />
                   ) : (
-                    <span aria-hidden="true">◆</span>
+                    <Icon name="bag" />
                   )}
                 </div>
                 <div className="cart-info">
                   <p className="cart-name">{i.name}</p>
                   <p className="muted">{formatPrice(i.price)}</p>
                   <div className="qty">
-                    <button type="button" aria-label={`Decrease ${i.name}`} onClick={() => setQty(i.id, i.qty - 1)}>−</button>
+                    <button type="button" aria-label={`Decrease ${i.name}`} onClick={() => setQty(i.id, i.qty - 1)}><Icon name="minus" size={16} /></button>
                     <span aria-live="polite">{i.qty}</span>
-                    <button type="button" aria-label={`Increase ${i.name}`} onClick={() => setQty(i.id, i.qty + 1)} disabled={i.qty >= 20}>+</button>
+                    <button type="button" aria-label={`Increase ${i.name}`} onClick={() => setQty(i.id, i.qty + 1)} disabled={i.qty >= 20}><Icon name="plus" size={16} /></button>
                   </div>
                 </div>
                 <div className="cart-right">
@@ -82,7 +83,7 @@ export default function CartDrawer() {
           <footer className="cart-foot">
             <div className="cart-sub"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
             <p className="muted small">Shipping is calculated at checkout.</p>
-            <Link href="/checkout" className="btn btn-gold btn-shine btn-block" onClick={() => setOpen(false)}>Checkout</Link>
+            <Link href="/checkout" className="btn btn-primary btn-block" onClick={() => setOpen(false)}>Checkout</Link>
           </footer>
         )}
       </aside>

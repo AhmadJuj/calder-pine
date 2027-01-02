@@ -42,7 +42,7 @@ export default function AuthForm() {
           <input name="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required />
         </label>
         {msg && <p className={msg.kind === "error" ? "form-error" : "form-info"} role="alert">{msg.text}</p>}
-        <button className="btn btn-gold btn-block" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
+        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
       </form>
       <button className="link-btn" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMsg(null); }}>
         {mode === "signin" ? "First time? Create the admin account" : "Already have an account? Sign in"}

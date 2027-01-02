@@ -9,6 +9,7 @@ import { getSettings } from "@/lib/settings";
 
 // Self-hosted variable fonts (Latin subset, SIL Open Font License): no request to Google, no render-blocking CSS
 const outfit = localFont({ src: "./fonts/Outfit.woff2", weight: "300 600", display: "swap", variable: "--font-display", fallback: ["Helvetica Neue", "Arial", "sans-serif"] });
+const cinzel = localFont({ src: "./fonts/Cinzel.woff2", weight: "400 900", display: "swap", variable: "--font-head", fallback: ["Georgia", "serif"] });
 const assistant = localFont({ src: "./fonts/Assistant.woff2", weight: "300 700", display: "swap", variable: "--font-body", fallback: ["Helvetica Neue", "Arial", "sans-serif"] });
 
 export const metadata: Metadata = {
@@ -16,12 +17,12 @@ export const metadata: Metadata = {
   description: "Belts that last, with no holes. A hidden track gives you an exact fit, and the buckles are interchangeable.",
 };
 
-export const viewport: Viewport = { themeColor: "#04211d" };
+export const viewport: Viewport = { themeColor: "#06281e" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
   return (
-    <html lang="en" className={`${outfit.variable} ${assistant.variable}`}>
+    <html lang="en" className={`${cinzel.variable} ${outfit.variable} ${assistant.variable}`}>
       <head>
         {/* Start fetching the hero marble as early as possible */}
         <link rel="preload" as="image" href="/marble-1920.webp" media="(min-width: 961px)" fetchPriority="high" />
