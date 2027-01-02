@@ -25,7 +25,7 @@
 .card-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-.stat { background: var(--emerald-deep) url("/marble-960.webp") center / cover; color: var(--cream); border-radius: 16px; padding: 1.4rem; display: grid; gap: .2rem; }
+.stat { background: var(--emerald-deep) url("/emerald-marble-tall.webp") center / cover; color: var(--cream); border-radius: 16px; padding: 1.4rem; display: grid; gap: .2rem; }
 .stat span { font-family: var(--display); font-size: .9rem; color: var(--gold-light); }
 .stat strong { font-family: var(--display); font-weight: 300; font-size: 2.2rem; }
 .stat em { font-style: normal; font-size: .92rem; opacity: .8; }

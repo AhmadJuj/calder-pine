@@ -10,7 +10,7 @@ const nextConfig = {
   async headers() {
     return [
       // Static art never changes under the same name: let browsers keep it for a year
-      { source: "/marble-:size.webp", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/emerald-marble-:shape.webp", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       { source: "/belt-poster.webp", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       // Basic security headers for every page
       {
