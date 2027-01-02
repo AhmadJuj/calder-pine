@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/components/cart";
 import { BLUR_LIGHT, canOptimize } from "@/lib/images";
@@ -10,6 +11,7 @@ import { formatPrice } from "@/lib/format";
 /** Slide-out cart. Rendered once in the root layout, outside the header. */
 export default function CartDrawer() {
   const { items, open, setOpen, setQty, remove, subtotal, count } = useCart();
+  const router = useRouter();
   const panel = useRef<HTMLDivElement>(null);
   const { free_shipping_at: FREE_SHIPPING_AT } = useSettings();
   const toFree = Math.max(0, FREE_SHIPPING_AT - subtotal);
@@ -43,8 +45,8 @@ export default function CartDrawer() {
         {items.length === 0 ? (
           <div className="cart-empty">
             <p>Your cart is empty.</p>
-            <button type="button" className="btn btn-gold" onClick={() => { setOpen(false); document.querySelector("#shop")?.scrollIntoView({ behavior: "smooth" }); }}>
-              Shop best sellers
+            <button type="button" className="btn btn-gold" onClick={() => { setOpen(false); const shop = document.querySelector("#shop"); if (shop) shop.scrollIntoView({ behavior: "smooth" }); else router.push("/#shop"); }}>
+              Shop belts
             </button>
           </div>
         ) : (

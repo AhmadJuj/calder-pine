@@ -15,6 +15,8 @@ export type Product = {
 export const fallbackProducts: Product[] = [
   { id: "f1", name: "The Halo Belt in Onyx", subtitle: "A ring of bronze dots on a gloss black face. No holes anywhere.", price: 2499, image_url: "/products/halo-belt-onyx.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
   { id: "f2", name: "The Meridian Belt in Storm", subtitle: "Bronze hands on a black face. The buckle people ask about.", price: 2499, image_url: "/products/meridian-belt-storm.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
+  { id: "f8", name: "The Halo Belt in Storm", subtitle: "Bronze dots on gloss black, with a bold grain strap.", price: 2499, image_url: "/products/halo-belt-storm.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
+  { id: "f9", name: "The Meridian Belt in Onyx", subtitle: "Bronze clock hands, with a smart stitched strap.", price: 2499, image_url: "/products/meridian-belt-onyx.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
   { id: "f3", name: "The Black Pair", subtitle: "Two straps. Two buckles. Four belts.", price: 4499, image_url: "/products/black-pair.webp", tag: "Bundle", strap_color: null, buckle_color: null, accent_color: null },
   { id: "f4", name: "Halo Buckle in Black", subtitle: "A fine border of bronze dots on gloss black.", price: 1299, image_url: "/products/halo-buckle-black.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },
   { id: "f5", name: "Meridian Buckle in Black", subtitle: "Slim bronze hands on a deep black face.", price: 1299, image_url: "/products/meridian-buckle-black.webp", tag: null, strap_color: null, buckle_color: null, accent_color: null },

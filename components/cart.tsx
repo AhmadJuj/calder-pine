@@ -89,13 +89,13 @@ export function CartButton() {
 }
 
 /** Product card button: adds the item, briefly confirms, then opens the drawer. */
-export function AddToCart({ product }: { product: AddInput }) {
+export function AddToCart({ product, className = "btn btn-ghost btn-sm" }: { product: AddInput; className?: string }) {
   const { add, setOpen } = useCart();
   const [added, setAdded] = useState(false);
   return (
     <button
       type="button"
-      className={`btn btn-ghost btn-sm add-btn ${added ? "is-added" : ""}`}
+      className={`${className} add-btn ${added ? "is-added" : ""}`}
       onClick={() => {
         add(product);
         setAdded(true);

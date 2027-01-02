@@ -1,18 +1,22 @@
 import Image from "next/image";
-import BeltArt from "@/components/BeltArt";
+import Link from "next/link";
+import Faq from "@/components/Faq";
 import FitComparison from "@/components/FitComparison";
 import Motion from "@/components/Motion";
+import Footer from "@/components/Footer";
 import Gallery from "@/components/Gallery";
 import HeroBelt from "@/components/HeroBelt";
+import Logo from "@/components/Logo";
 import MobileMenu from "@/components/MobileMenu";
-import SocialLinks from "@/components/SocialLinks";
-import { BLUR, BLUR_LIGHT, canOptimize } from "@/lib/images";
+import ProductCard from "@/components/ProductCard";
+import { buckleHoverImage, getBuilder, isSoldOut, kindOf, productHref } from "@/lib/catalog";
+import { BLUR, canOptimize } from "@/lib/images";
 
 const STORY_PHOTO = "/founder.webp"; // the founder on graduation day
 import { AddToCart, CartButton } from "@/components/cart";
 import { getProducts, formatPrice } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
-import { INSTAGRAM_DM_URL, INSTAGRAM_URL } from "@/lib/social";
+import { INSTAGRAM_URL } from "@/lib/social";
 
 export const revalidate = 60;
 
@@ -23,8 +27,8 @@ const SHOW_RATING = false;
 const SHOW_GALLERY = false; // its stock photos show ordinary belts with holes
 
 const steps = [
-  { n: "01", t: "Pick a buckle", d: "Brass, gunmetal or silver. Every buckle clips onto every strap." },
-  { n: "02", t: "Pick a strap", d: "Leather, suede or woven canvas, with a hidden track along the back." },
+  { n: "01", t: "Pick a strap", d: "Onyx is smart and stitched. Storm is bold and textured. Both have a hidden track along the back." },
+  { n: "02", t: "Pick a buckle", d: "Halo has a border of bronze dots. Meridian has slim clock hands. Every buckle fits every strap." },
   { n: "03", t: "Trim it once", d: "Cut it to length at home with scissors. It fits like this for years." },
 ];
 
@@ -37,22 +41,18 @@ const reviews = [
 
 const trustItems = [...(SHOW_RATING ? ["★★★★★ 4.9 average rating"] : []), "Full-grain leather", "Lifetime buckle warranty", "Free exchanges", "60-night fit guarantee"];
 
-function Logo() {
-  return (
-    <a href="#" className="logo" aria-label="Emerald Belts home">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path d="M7 3h10l4.5 5.5L12 21 2.5 8.5Z" fill="currentColor" />
-        <path d="M2.5 8.5h19M7 3l2.2 5.5L12 21l2.8-12.5L17 3M9.2 8.5h5.6" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="0.9" strokeLinejoin="round" />
-      </svg>
-      <span>EMERALD BELTS</span>
-    </a>
-  );
-}
-
 const d = (i: number) => ({ "--d": `${i * 90}ms` }) as React.CSSProperties;
 
 export default async function Home() {
   const [{ products }, settings] = await Promise.all([getProducts(), getSettings()]);
+  const builder = getBuilder(products);
+  const pair = builder.pair;
+  const belts = products.filter((p) => kindOf(p) === "belt" && p.id !== pair?.id);
+  const buckles = products.filter((p) => kindOf(p) === "buckle");
+  const straps = products.filter((p) => kindOf(p) === "strap");
+  const comboPrices = Object.values(builder.combos).flatMap((c) => (c.product ? [c.product.price] : []));
+  const fromPrice = comboPrices.length ? Math.min(...comboPrices) : null;
+  const pairSaving = pair ? [...builder.straps, ...builder.buckles].reduce((n, x) => n + (x.product?.price ?? NaN), 0) - pair.price : 0;
   return (
     <>
       <Motion />
@@ -65,12 +65,13 @@ export default async function Home() {
       <header className="header">
         <MobileMenu />
         <nav className="nav-left">
-          <a href="#shop">Shop</a>
-          <a href="#how">Buckles</a>
-          <a href="#fit">The Fit</a>
+          <Link href="/build">Create yours</Link>
+          <a href="#belts">Belts</a>
+          <a href="#buckles">Buckles</a>
+          <a href="#straps">Straps</a>
           <a href="#story">Our Story</a>
         </nav>
-        <Logo />
+        <Logo href="#" />
         <div className="nav-right">
           <CartButton />
         </div>
@@ -88,8 +89,8 @@ export default async function Home() {
           </h1>
           <p className="lede intro" style={d(5)}>A hidden track replaces the holes, so you can adjust in quarter-inch steps. Swap the buckle or strap whenever you like.</p>
           <div className="hero-ctas intro" style={d(6)}>
-            <a href="#shop" className="btn btn-gold btn-shine">Shop belts</a>
-            <a href="#fit" className="btn btn-outline">See the fit</a>
+            <Link href="/build" className="btn btn-gold btn-shine">Create your belt</Link>
+            <a href="#shop" className="btn btn-outline">Shop belts</a>
           </div>
         </div>
         <div className="hero-3d-wrap" data-art>
@@ -122,50 +123,65 @@ export default async function Home() {
         </section>
       )}
 
+      {/* TWO WAYS TO BUY */}
+      <section className="section ways" aria-label="Ways to buy">
+        <article className="way" data-reveal>
+          <Link href="/build" className="way-media" tabIndex={-1} aria-hidden="true">
+            <Image src="/builder/halo-storm.webp" alt="" fill sizes="(max-width: 800px) 92vw, 560px" quality={75} />
+          </Link>
+          <div className="way-body">
+            <h2>Create your own</h2>
+            <p>Choose your strap and buckle, and see the finished belt before you order.</p>
+            <div className="way-foot">
+              {fromPrice != null && <p className="price">From {formatPrice(fromPrice)}</p>}
+              <Link href="/build" className="btn btn-gold btn-shine">Create my belt</Link>
+            </div>
+          </div>
+        </article>
+        {pair && (
+          <article className="way" data-reveal style={d(1)}>
+            <Link href={productHref(pair)} className="way-media" tabIndex={-1} aria-hidden="true">
+              <Image src={pair.image_url ?? "/products/black-pair.webp"} alt="" fill sizes="(max-width: 800px) 92vw, 560px" quality={75} unoptimized={!canOptimize(pair.image_url ?? "/")} />
+            </Link>
+            <div className="way-body">
+              <h2>{pair.name}</h2>
+              <p>Two straps and two buckles that make four belts.{pairSaving > 0 && <> You save {formatPrice(pairSaving)}.</>}</p>
+              <div className="way-foot">
+                <p className="price">{formatPrice(pair.price)}</p>
+                {isSoldOut(pair) ? <span className="muted">Sold out</span> : <AddToCart product={{ id: pair.id, name: pair.name, price: pair.price, image: pair.image_url }} className="btn btn-ghost" />}
+              </div>
+            </div>
+          </article>
+        )}
+      </section>
+
       {/* SHOP */}
       <section id="shop" className="section shop">
-        <div className="section-head" data-reveal>
-          <p className="eyebrow">The collection</p>
-          <h2>Best sellers</h2>
+        <div id="belts" className="shop-group">
+          <div className="section-head" data-reveal>
+            <h2>Complete belts</h2>
+          </div>
+          <div className="grid">
+            {belts.map((p, i) => <ProductCard key={p.id} p={p} delay={i} />)}
+          </div>
         </div>
-        <div className="grid">
-          {products.map((p, i) => {
-            const soldOut = p.stock != null && p.stock <= 0;
-            return (
-            <article key={p.id} className={`card ${soldOut ? "is-sold-out" : ""}`} data-reveal style={d(i)}>
-              <div className={`card-media ${p.image_url ? "has-photo" : ""}`}>
-                {soldOut ? <span className="tag">Sold out</span> : p.tag && <span className="tag">{p.tag}</span>}
-                {p.image_url ? (
-                  <Image
-                    src={p.image_url}
-                    alt={p.name}
-                    fill
-                    className="card-photo"
-                    sizes="(max-width: 520px) 92vw, (max-width: 1000px) 46vw, 300px"
-                    placeholder="blur"
-                    blurDataURL={BLUR_LIGHT}
-                    quality={75}
-                    unoptimized={!canOptimize(p.image_url)}
-                  />
-                ) : (
-                  <BeltArt id={String(p.id)} strap={p.strap_color ?? "#123c33"} buckle={p.buckle_color ?? "#c9a24a"} accent={p.accent_color ?? "#f6e3a4"} />
-                )}
-              </div>
-              <div className="card-body">
-                <h3>{p.name}</h3>
-                {p.subtitle && <p className="muted">{p.subtitle}</p>}
-                <div className="card-foot">
-                  <span className="price">{formatPrice(p.price)}</span>
-                  {soldOut ? (
-                    <button type="button" className="btn btn-ghost btn-sm add-btn" disabled>Sold out</button>
-                  ) : (
-                    <AddToCart product={{ id: p.id, name: p.name, price: p.price, image: p.image_url }} />
-                  )}
-                </div>
-              </div>
-            </article>
-            );
-          })}
+        <div className="shop-split">
+          <div id="buckles" className="shop-group">
+            <div className="section-head" data-reveal>
+              <h2>Buckles</h2>
+            </div>
+            <div className="grid grid-2">
+              {buckles.map((p, i) => <ProductCard key={p.id} p={p} delay={i} hoverImage={buckleHoverImage(p, products, builder)} />)}
+            </div>
+          </div>
+          <div id="straps" className="shop-group">
+            <div className="section-head" data-reveal>
+              <h2>Straps</h2>
+            </div>
+            <div className="grid grid-2">
+              {straps.map((p, i) => <ProductCard key={p.id} p={p} delay={i} />)}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -225,7 +241,7 @@ export default async function Home() {
           <p data-reveal style={d(3)}>I want to be known as the one who made elegant belts accessible to everyone in Pakistan who loves to dress well. So put one on. Hear it click. And find out how it feels to wear a belt that always fits.</p>
           <p data-reveal style={d(4)}><strong>Founder, Emerald Belts</strong></p>
           <div data-reveal style={d(4)}>
-            <a href="#shop" className="btn btn-outline">Find your belt</a>
+            <Link href="/build" className="btn btn-outline">Create your belt</Link>
           </div>
         </div>
       </section>
@@ -249,33 +265,15 @@ export default async function Home() {
         <p className="review-note muted" data-reveal>A small sample purchased by friends.</p>
       </section>}
 
-      {/* FOOTER */}
-      <footer className="footer marble">
-        <div className="footer-news" data-reveal>
-          <h3>Follow the journey</h3>
-          <p>New buckles, new straps and launch news, first on Instagram.</p>
-          <a href={INSTAGRAM_URL} className="btn btn-gold btn-shine" target="_blank" rel="noopener noreferrer">Follow @emerald_belts</a>
+      {/* QUESTIONS */}
+      <section id="faq" className="section faq-section">
+        <div className="section-head" data-reveal>
+          <h2>Questions, answered</h2>
         </div>
-        <div className="footer-cols" data-reveal style={d(2)}>
-          <div>
-            <h4>Shop</h4>
-            <a href="#shop">Belts</a><a href="#shop">Buckles</a><a href="#shop">Straps</a>
-          </div>
-          <div>
-            <h4>Help</h4>
-            <a href="#fit">Sizing</a><a href="#how">How it works</a><a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer">Ask about an order</a>
-          </div>
-          <div>
-            <h4>About</h4>
-            <a href="#story">Our story</a><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>
-          </div>
-        </div>
-        <div className="footer-base">
-          <Logo />
-          <SocialLinks />
-          <span>© {new Date().getFullYear()} {settings.store_name}</span>
-        </div>
-      </footer>
+        <Faq settings={settings} />
+      </section>
+
+      <Footer storeName={settings.store_name} />
     </>
   );
 }

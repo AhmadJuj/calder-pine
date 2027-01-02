@@ -122,7 +122,7 @@ export default function CheckoutForm() {
         <h1>Your cart is empty</h1>
         <p className="lede">Add a belt or buckle, then come back here to check out.</p>
         {pending && <button type="button" className="btn btn-outline" onClick={() => setPlaced(pending)}>Pay or upload receipt for order #{pending.number}</button>}
-        <Link href="/#shop" className="btn btn-gold">Shop best sellers</Link>
+        <Link href="/#shop" className="btn btn-gold">Shop belts</Link>
       </section>
     );
   }

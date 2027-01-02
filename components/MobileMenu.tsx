@@ -5,8 +5,10 @@ import SocialLinks from "@/components/SocialLinks";
 import { useSettings } from "@/components/settings";
 
 const links = [
-  { href: "#shop", label: "Shop" },
-  { href: "#how", label: "Buckles" },
+  { href: "/build", label: "Create yours" },
+  { href: "#belts", label: "Belts" },
+  { href: "#buckles", label: "Buckles" },
+  { href: "#straps", label: "Straps" },
   { href: "#fit", label: "The Fit" },
   { href: "#story", label: "Our Story" },
 ];
