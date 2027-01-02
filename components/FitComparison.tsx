@@ -53,7 +53,7 @@ export default function FitComparison() {
       <div className="fit-row">
         <div className="fit-head">
           <h4>Emerald track belt</h4>
-          <span className="fit-meta">40 sizes · &frac14;&Prime; apart</span>
+          <span className="fit-meta">No holes · &frac14;&Prime; apart</span>
         </div>
         <div className="strap track">
           {ticks.map((t) => (
